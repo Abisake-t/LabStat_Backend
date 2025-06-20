@@ -1,0 +1,156 @@
+server:
+  port: 9100
+  servlet:
+    context-path: /api/sandf
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: always
+    include-exception: true
+    include-client-error-message: true
+    include-server-error-message: true
+    send-client-error-email: true
+    send-server-error-email: true
+  forward-headers-strategy: framework
+
+logging:
+  level:
+    root: ERROR
+    liquibase: INFO
+    com.scube: INFO
+    org.springframework: WARN
+    com.scube.comparator.features.comparator.quote: DEBUG
+
+spring:
+  application:
+    name: SandFBackend
+  cache:
+    type: simple
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
+  threads:
+    virtual:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: none
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+springdoc:
+  show-actuator: false
+  swagger-ui:
+    filter: true
+
+keycloak:
+  host: https://dev-comparator.appliedtech.ai/auth
+  public-host: https://dev-comparator.appliedtech.ai/auth
+  admin:
+    url: ${keycloak.host}
+    realm: master
+    client-id: ${KEYCLOAK_ADMIN_CLIENT_ID}
+    client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
+  swagger:
+    url: ${keycloak.public-host}
+    realm: comparator
+    client-id: ${KEYCLOAK_SWAGGER_AUTH_CLIENT_ID}
+
+com.c4-soft.springaddons.oidc:
+  ops:
+    - iss: ${keycloak.host}
+      jwkSetUri: ${keycloak.host}
+      username-claim: preferred_username
+      authorities:
+        - path: $.realm_access.roles
+        - path: $.resource_access.*.roles
+    - iss: ${keycloak.public-host}
+      jwk-set-uri: ${keycloak.host}
+      username-claim: preferred_username
+      authorities:
+        - path: $.realm_access.roles
+        - path: $.resource_access.*.roles
+  resource-server:
+    permit-all:
+      - "/"
+      - "/v3/api-docs/**"
+      - "/swagger-ui/**"
+      - "/swagger-ui.html"
+      - "/actuator/**"
+      - "/public/**"
+    cors:
+      - path: /**
+        allowed-origin-patterns:
+          - https://dev-comparator.appliedtech.ai
+          - http://localhost:3000
+          - https://localhost:3000
+
+multi-tenancy:
+  enabled: true
+  async:
+    enabled: true
+    core-pool-size: 10
+    max-pool-size: 50
+    queue-capacity: 100
+  caching:
+    enabled: true
+  keycloak:
+    enabled: true
+    active-tenant:
+      realm: comparator
+      client-to-clone: backend
+  management:
+    enabled: true
+  rabbitmq:
+    enabled: true
+    host: "rabbitmq.s-and-f.svc.cluster.local"
+    port: 5672
+  scheduling:
+    enabled: true
+  database:
+    enabled: true
+    type: DATABASE_PER_TENANT
+    default-tenant: postgres
+    tenancy-format: "%s"
+    liquibase:
+      change-log: "classpath:/db/changelog/db.changelog-master.xml"
+      contexts: ${SPRING_PROFILES_ACTIVE}
+    datasource:
+      url: "jdbc:postgresql://172.0.100.115:5432/postgres?currentSchema=sandf"
+      username: ${SPRING_DATASOURCE_USERNAME}
+      password: ${SPRING_DATASOURCE_PASSWORD}
+      driver-class-name: org.postgresql.Driver
+      hikari:
+        maximumPoolSize: 10
+        minimumIdle: 5
+        idleTimeout: 30000
+        maxLifetime: 60000
+        connectionTimeout: 30000
+
+ai:
+  lib:
+    ocr:
+      enabled: true
+      aws:
+        textract:
+          bucket: scube-textract-bucket
+          path: dev/
+          timeout: 600 #seconds
+          sns:
+            topic:
+              arn: "arn:aws:sns:us-east-1:514329541303:AmazonTextractSandFTopic"
+          role:
+            arn: "arn:aws:iam::514329541303:role/TextractLambdaRole"
+          sqs:
+            enabled: true
+            queue:
+              url: "https://sqs.us-east-1.amazonaws.com/514329541303/SandFTextractQueue"
+
+com.scube.client:
+  auth: "http://scube-auth-service-srv.s-and-f.svc.cluster.local:9001/api/auth"
+  config: "http://scube-config-service-srv.s-and-f.svc.cluster.local:10001/api/config"
+  document: "http://scube-document-service-srv.s-and-f.svc.cluster.local:9003/api/document-service"

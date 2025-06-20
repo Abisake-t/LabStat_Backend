@@ -1,0 +1,597 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+    <changeSet author="Ajay" id="728671691900-30">
+        <sql splitStatements="false"><![CDATA[
+        WITH inserted_revision AS (
+            INSERT INTO config.audit_log_revision (auditor, "timestamp")
+            VALUES ('system', CAST(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) AS bigint))
+            RETURNING audit_log_revision_id
+        ),
+        upserts AS (
+            INSERT INTO config.sql_storage (
+                sql_storage_uuid,
+                name,
+                sql_query,
+                created_by,
+                last_modified_by,
+                created_date,
+                last_modified_date
+            )
+            VALUES (
+                gen_random_uuid(),
+                'customerData',
+                'SELECT
+                    c.customer_id AS customer_id,
+                    c.name AS customer_name,
+                    c.details ->> ''agentName'' AS agent_name,
+                    c.details ->> ''nameOfCompany'' AS name_of_company,
+                    TO_CHAR(NOW()::date, ''FMMonth FMDD, YYYY'') AS date
+                FROM
+                    sandf.plan p
+                    JOIN sandf.proposal pr ON pr.proposal_id = p.proposal_id
+                    JOIN sandf.customer c ON c.customer_id = pr.customer_id
+                WHERE
+                    p.plan_uuid = :planUuid::uuid
+                LIMIT 1;',
+                'system',
+                'system',
+                now(),
+                now()
+            )
+            ON CONFLICT (name)
+            DO UPDATE SET
+                sql_query = EXCLUDED.sql_query,
+                last_modified_by = 'system',
+                last_modified_date = now()
+            RETURNING sql_storage_id, sql_storage_uuid, name, sql_query, last_modified_by, last_modified_date
+        )
+        INSERT INTO config.audit_log_sql_storage (
+            sql_storage_id,
+            sql_storage_uuid,
+            revision_id,
+            revision_type,
+            name,
+            sql_query,
+            last_modified_by,
+            last_modified_date
+        )
+        SELECT
+            u.sql_storage_id,
+            u.sql_storage_uuid,
+            ir.audit_log_revision_id,
+            1,
+            u.name,
+            u.sql_query,
+            u.last_modified_by,
+            u.last_modified_date
+        FROM upserts u, inserted_revision ir;
+    ]]></sql>
+    </changeSet>
+
+    <changeSet author="Ajay" id="728671691900-31">
+        <sql splitStatements="false"><![CDATA[
+        WITH inserted_revision AS (
+            INSERT INTO config.audit_log_revision (auditor, "timestamp")
+            VALUES ('system', CAST(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) AS bigint))
+            RETURNING audit_log_revision_id
+        ),
+        upserts AS (
+            INSERT INTO config.sql_storage (
+                sql_storage_uuid,
+                name,
+                sql_query,
+                created_by,
+                last_modified_by,
+                created_date,
+                last_modified_date
+            )
+            VALUES (
+                gen_random_uuid(),
+                'cuttingChase',
+                'SELECT
+                    data AS "report_data",
+                    true AS "needsPreprocessing",
+                    ''CuttingToTheChaseFTL'' AS "templateNameKey"
+                FROM (
+                    SELECT sandf.fn_get_cutting_to_the_chase_report_data_v3(
+                        :planUuid,
+                        :numberOfEmployees,
+                        ARRAY[]::text[],
+                        ARRAY[]::text[]
+                    ) AS data
+                ) sub;',
+                'system',
+                'system',
+                now(),
+                now()
+            )
+            ON CONFLICT (name)
+            DO UPDATE SET
+                sql_query = EXCLUDED.sql_query,
+                last_modified_by = 'system',
+                last_modified_date = now()
+            RETURNING sql_storage_id, sql_storage_uuid, name, sql_query, last_modified_by, last_modified_date
+        )
+        INSERT INTO config.audit_log_sql_storage (
+            sql_storage_id,
+            sql_storage_uuid,
+            revision_id,
+            revision_type,
+            name,
+            sql_query,
+            last_modified_by,
+            last_modified_date
+        )
+        SELECT
+            u.sql_storage_id,
+            u.sql_storage_uuid,
+            ir.audit_log_revision_id,
+            1,
+            u.name,
+            u.sql_query,
+            u.last_modified_by,
+            u.last_modified_date
+        FROM upserts u, inserted_revision ir;
+    ]]></sql>
+    </changeSet>
+
+    <changeSet author="Ajay" id="728671691900-33">
+        <sql splitStatements="false"><![CDATA[
+        WITH inserted_revision AS (
+            INSERT INTO config.audit_log_revision (auditor, "timestamp")
+            VALUES ('system', CAST(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) AS bigint))
+            RETURNING audit_log_revision_id
+        ),
+        upserts AS (
+            INSERT INTO config.sql_storage (
+                sql_storage_uuid,
+                name,
+                sql_query,
+                created_by,
+                last_modified_by,
+                created_date,
+                last_modified_date
+            )
+            VALUES (
+                gen_random_uuid(),
+                'planDesign1',
+                'SELECT
+                    data AS "report_data",
+                    true AS "needsPreprocessing",
+                    ''PlanDesignFTL'' AS "templateNameKey"
+                FROM (
+                    SELECT sandf.fn_get_plan_design_report_data_v3(
+                        :planUuid,
+                        :numberOfEmployees,
+                        ARRAY[''lifeInsuranceADAD'', ''dependentLife'']::text[],
+                        ARRAY[]::text[]
+                    ) AS data
+                ) sub;',
+                'system',
+                'system',
+                now(),
+                now()
+            )
+            ON CONFLICT (name)
+            DO UPDATE SET
+                sql_query = EXCLUDED.sql_query,
+                last_modified_by = 'system',
+                last_modified_date = now()
+            RETURNING sql_storage_id, sql_storage_uuid, name, sql_query, last_modified_by, last_modified_date
+        )
+        INSERT INTO config.audit_log_sql_storage (
+            sql_storage_id,
+            sql_storage_uuid,
+            revision_id,
+            revision_type,
+            name,
+            sql_query,
+            last_modified_by,
+            last_modified_date
+        )
+        SELECT
+            u.sql_storage_id,
+            u.sql_storage_uuid,
+            ir.audit_log_revision_id,
+            1,
+            u.name,
+            u.sql_query,
+            u.last_modified_by,
+            u.last_modified_date
+        FROM upserts u, inserted_revision ir;
+    ]]></sql>
+    </changeSet>
+
+    <changeSet author="Ajay" id="728671691900-34">
+        <sql splitStatements="false"><![CDATA[
+        WITH inserted_revision AS (
+            INSERT INTO config.audit_log_revision (auditor, "timestamp")
+            VALUES ('system', CAST(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) AS bigint))
+            RETURNING audit_log_revision_id
+        ),
+        upserts AS (
+            INSERT INTO config.sql_storage (
+                sql_storage_uuid,
+                name,
+                sql_query,
+                created_by,
+                last_modified_by,
+                created_date,
+                last_modified_date
+            )
+            VALUES (
+                gen_random_uuid(),
+                'planDesign2',
+                'SELECT
+                    data AS "report_data",
+                    true AS "needsPreprocessing",
+                    ''PlanDesignFTL'' AS "templateNameKey"
+                FROM (
+                    SELECT sandf.fn_get_plan_design_report_data_v3(
+                        :planUuid,
+                        :numberOfEmployees,
+                        ARRAY[''extendedHealth'', ''dental'']::text[],
+                        ARRAY[]::text[]
+                    ) AS data
+                ) sub;',
+                'system',
+                'system',
+                now(),
+                now()
+            )
+            ON CONFLICT (name)
+            DO UPDATE SET
+                sql_query = EXCLUDED.sql_query,
+                last_modified_by = 'system',
+                last_modified_date = now()
+            RETURNING sql_storage_id, sql_storage_uuid, name, sql_query, last_modified_by, last_modified_date
+        )
+        INSERT INTO config.audit_log_sql_storage (
+            sql_storage_id,
+            sql_storage_uuid,
+            revision_id,
+            revision_type,
+            name,
+            sql_query,
+            last_modified_by,
+            last_modified_date
+        )
+        SELECT
+            u.sql_storage_id,
+            u.sql_storage_uuid,
+            ir.audit_log_revision_id,
+            1,
+            u.name,
+            u.sql_query,
+            u.last_modified_by,
+            u.last_modified_date
+        FROM upserts u, inserted_revision ir;
+    ]]></sql>
+    </changeSet>
+
+    <changeSet author="Ajay" id="728671691900-35">
+        <sql splitStatements="false"><![CDATA[
+        WITH inserted_revision AS (
+            INSERT INTO config.audit_log_revision (auditor, "timestamp")
+            VALUES ('system', CAST(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) AS bigint))
+            RETURNING audit_log_revision_id
+        ),
+        upserts AS (
+            INSERT INTO config.sql_storage (
+                sql_storage_uuid,
+                name,
+                sql_query,
+                created_by,
+                last_modified_by,
+                created_date,
+                last_modified_date
+            )
+            VALUES (
+                gen_random_uuid(),
+                'rateSheet',
+                'SELECT
+                    data AS "report_data",
+                    true AS "needsPreprocessing",
+                    ''RateSheetFTL'' AS "templateNameKey"
+                FROM (
+                    SELECT sandf.fn_get_rate_sheet_report_data_v3(
+                        :planUuid,
+                        :numberOfEmployees,
+                        ARRAY[]::text[],
+                        ARRAY[''annualPremium'',''totalMonthlyPremiums'',''ratingFactors'',''rateGuarantees'']::text[]
+                    ) AS data
+                ) sub;',
+                'system',
+                'system',
+                now(),
+                now()
+            )
+            ON CONFLICT (name)
+            DO UPDATE SET
+                sql_query = EXCLUDED.sql_query,
+                last_modified_by = 'system',
+                last_modified_date = now()
+            RETURNING sql_storage_id, sql_storage_uuid, name, sql_query, last_modified_by, last_modified_date
+        )
+        INSERT INTO config.audit_log_sql_storage (
+            sql_storage_id,
+            sql_storage_uuid,
+            revision_id,
+            revision_type,
+            name,
+            sql_query,
+            last_modified_by,
+            last_modified_date
+        )
+        SELECT
+            u.sql_storage_id,
+            u.sql_storage_uuid,
+            ir.audit_log_revision_id,
+            1,
+            u.name,
+            u.sql_query,
+            u.last_modified_by,
+            u.last_modified_date
+        FROM upserts u, inserted_revision ir;
+    ]]></sql>
+    </changeSet>
+
+    <changeSet author="Ajay" id="728671691900-36">
+        <sql splitStatements="false"><![CDATA[
+        WITH inserted_revision AS (
+            INSERT INTO config.audit_log_revision (auditor, "timestamp")
+            VALUES ('system', CAST(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) AS bigint))
+            RETURNING audit_log_revision_id
+        ),
+        upserts AS (
+            INSERT INTO config.sql_storage (
+                sql_storage_uuid,
+                name,
+                sql_query,
+                created_by,
+                last_modified_by,
+                created_date,
+                last_modified_date
+            )
+            VALUES (
+                gen_random_uuid(),
+                'ratesPerEE',
+                'SELECT
+                    data AS "report_data",
+                    true AS "needsPreprocessing",
+                    ''RatesPerEmployeeFTL'' AS "templateNameKey"
+                FROM (
+                    SELECT sandf.fn_get_rates_per_ee_report_data_v3(
+                        :planUuid,
+                        :numberOfEmployees,
+                        ARRAY[''accidentalDeathAndDismembermentPremium'',''longTermDisabilityPremium'',''employeeAssistancePremium'',''criticalIllnessPremium'',''extendedHealthPremium'',''lifeInsurancePremium'',''dependentLifePremium'',''dentalCarePremium'']::text[],
+                        ARRAY[]::text[]
+                    ) AS data
+                ) sub;',
+                'system',
+                'system',
+                now(),
+                now()
+            )
+            ON CONFLICT (name)
+            DO UPDATE SET
+                sql_query = EXCLUDED.sql_query,
+                last_modified_by = 'system',
+                last_modified_date = now()
+            RETURNING sql_storage_id, sql_storage_uuid, name, sql_query, last_modified_by, last_modified_date
+        )
+        INSERT INTO config.audit_log_sql_storage (
+            sql_storage_id,
+            sql_storage_uuid,
+            revision_id,
+            revision_type,
+            name,
+            sql_query,
+            last_modified_by,
+            last_modified_date
+        )
+        SELECT
+            u.sql_storage_id,
+            u.sql_storage_uuid,
+            ir.audit_log_revision_id,
+            1,
+            u.name,
+            u.sql_query,
+            u.last_modified_by,
+            u.last_modified_date
+        FROM upserts u, inserted_revision ir;
+    ]]></sql>
+    </changeSet>
+
+    <changeSet author="Ajay" id="728671691900-37">
+        <sql splitStatements="false"><![CDATA[
+        WITH inserted_revision AS (
+            INSERT INTO config.audit_log_revision (auditor, "timestamp")
+            VALUES ('system', CAST(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) AS bigint))
+            RETURNING audit_log_revision_id
+        ),
+        upserts AS (
+            INSERT INTO config.sql_storage (
+                sql_storage_uuid,
+                name,
+                sql_query,
+                created_by,
+                last_modified_by,
+                created_date,
+                last_modified_date
+            )
+            VALUES (
+                gen_random_uuid(),
+                'renewalCharges',
+                'SELECT
+                    (data -> ''renewalCharges'') AS "report_data",
+                    true AS "needsPreprocessing",
+                    ''RenewalChargesFTL'' AS "templateNameKey"
+                FROM (
+                    SELECT sandf.fn_get_renewal_charges_and_targeted_claims_v2(
+                        :planUuid::uuid
+                    ) AS data
+                ) sub;',
+                'system',
+                'system',
+                now(),
+                now()
+            )
+            ON CONFLICT (name)
+            DO UPDATE SET
+                sql_query = EXCLUDED.sql_query,
+                last_modified_by = 'system',
+                last_modified_date = now()
+            RETURNING sql_storage_id, sql_storage_uuid, name, sql_query, last_modified_by, last_modified_date
+        )
+        INSERT INTO config.audit_log_sql_storage (
+            sql_storage_id,
+            sql_storage_uuid,
+            revision_id,
+            revision_type,
+            name,
+            sql_query,
+            last_modified_by,
+            last_modified_date
+        )
+        SELECT
+            u.sql_storage_id,
+            u.sql_storage_uuid,
+            ir.audit_log_revision_id,
+            1,
+            u.name,
+            u.sql_query,
+            u.last_modified_by,
+            u.last_modified_date
+        FROM upserts u, inserted_revision ir;
+    ]]></sql>
+    </changeSet>
+    <changeSet author="Ajay" id="728671691900-38">
+        <sql splitStatements="false"><![CDATA[
+        WITH inserted_revision AS (
+            INSERT INTO config.audit_log_revision (auditor, "timestamp")
+            VALUES ('system', CAST(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) AS bigint))
+            RETURNING audit_log_revision_id
+        ),
+        upserts AS (
+            INSERT INTO config.sql_storage (
+                sql_storage_uuid,
+                name,
+                sql_query,
+                created_by,
+                last_modified_by,
+                created_date,
+                last_modified_date
+            )
+            VALUES (
+                gen_random_uuid(),
+                'targetedClaims',
+                'SELECT
+                    (data -> ''targetedClaims'') AS "report_data",
+                    true AS "needsPreprocessing",
+                    ''TargetedClaimsFTL'' AS "templateNameKey"
+                FROM (
+                    SELECT sandf.fn_get_renewal_charges_and_targeted_claims_v2(
+                        :planUuid::uuid
+                    ) AS data
+                ) sub;',
+                'system',
+                'system',
+                now(),
+                now()
+            )
+            ON CONFLICT (name)
+            DO UPDATE SET
+                sql_query = EXCLUDED.sql_query,
+                last_modified_by = 'system',
+                last_modified_date = now()
+            RETURNING sql_storage_id, sql_storage_uuid, name, sql_query, last_modified_by, last_modified_date
+        )
+        INSERT INTO config.audit_log_sql_storage (
+            sql_storage_id,
+            sql_storage_uuid,
+            revision_id,
+            revision_type,
+            name,
+            sql_query,
+            last_modified_by,
+            last_modified_date
+        )
+        SELECT
+            u.sql_storage_id,
+            u.sql_storage_uuid,
+            ir.audit_log_revision_id,
+            1,
+            u.name,
+            u.sql_query,
+            u.last_modified_by,
+            u.last_modified_date
+        FROM upserts u, inserted_revision ir;
+    ]]></sql>
+    </changeSet>
+    <changeSet author="Ajay" id="728671691900-39">
+        <sql splitStatements="false"><![CDATA[
+            WITH inserted_revision AS (
+            INSERT INTO config.audit_log_revision (auditor, "timestamp")
+            VALUES ('system', CAST(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) AS bigint))
+                RETURNING audit_log_revision_id
+                ),
+                upserts AS (
+            INSERT INTO config.sql_storage (
+                sql_storage_uuid,
+                name,
+                sql_query,
+                created_by,
+                last_modified_by,
+                created_date,
+                last_modified_date
+            )
+            VALUES (
+                gen_random_uuid(),
+                'otherConsiderations',
+                'SELECT
+                    data -> ''RatingFactorsAndGuarantees'' AS "report_data",
+                    true AS "needsPreprocessing",
+                    ''OtherConsidernationsFTL'' AS "templateNameKey"
+                FROM (
+                    SELECT sandf.fn_get_other_consideration_v2(:planUuid::uuid) AS data
+                ) sub;',
+                'system',
+                'system',
+                now(),
+                now()
+                )
+            ON CONFLICT (name)
+                DO UPDATE SET
+                sql_query = EXCLUDED.sql_query,
+                last_modified_by = 'system',
+                last_modified_date = now()
+                RETURNING sql_storage_id, sql_storage_uuid, name, sql_query, last_modified_by, last_modified_date
+                )
+            INSERT INTO config.audit_log_sql_storage (
+                sql_storage_id,
+                sql_storage_uuid,
+                revision_id,
+                revision_type,
+                name,
+                sql_query,
+                last_modified_by,
+                last_modified_date
+            )
+            SELECT
+                u.sql_storage_id,
+                u.sql_storage_uuid,
+                ir.audit_log_revision_id,
+                1,
+                u.name,
+                u.sql_query,
+                u.last_modified_by,
+                u.last_modified_date
+            FROM upserts u, inserted_revision ir;
+            ]]></sql>
+    </changeSet>
+</databaseChangeLog>

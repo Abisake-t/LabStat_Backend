@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.3.xsd">
+
+    <changeSet author="Ajay" id="728671691900-11">
+        <sql splitStatements="false">
+            <![CDATA[
+            -- Insert revision entry and capture its ID
+            WITH inserted_revision AS (
+            INSERT INTO config.audit_log_revision (auditor, "timestamp")
+            VALUES ('system', CAST(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) AS bigint))
+                RETURNING audit_log_revision_id
+                ),
+                upserted_json AS (
+            INSERT INTO config.json_storage (
+                json_storage_uuid,
+                properties,
+                created_by,
+                created_date,
+                last_modified_by,
+                json_data,
+                last_modified_date
+            )
+            VALUES (
+                gen_random_uuid(),
+                '{"reportStyle": "SurveyReport"}'::jsonb,
+                'system',
+                CURRENT_TIMESTAMP,
+                'system',
+                '{"rows": {"header": {"cell": {"width": "2500", "verticalAlign": "center", "backgroundColor": "0B3D2E"}, "text": {"bold": true, "color": "FFFFFF", "fontSize": "26", "alignment": "center"}, "height": "550"}, "benefit": {"height": "350", "benefitCell": {"width": "3000", "verticalAlign": "center"}, "benefitText": {"bold": false, "color": "0B3D2E", "fontSize": "22", "alignment": "left"}, "carrierCell": {"width": "2500", "verticalAlign": "center"}, "carrierText": {"bold": false, "color": "0B3D2E", "fontSize": "22", "alignment": "center"}}, "section": {"cell": {"width": "6000", "verticalAlign": "center", "backgroundColor": "2ECC71"}, "text": {"bold": true, "color": "0B3D2E", "fontSize": "24", "alignment": "center"}, "height": "400"}, "subheader": {"cell": {"width": "1200", "verticalAlign": "center", "backgroundColor": "2ECC71"}, "text": {"bold": true, "color": "0B3D2E", "fontSize": "22", "alignment": "center"}, "height": "400"}}, "table": {"width": "5000", "borders": {"top": "nil", "left": "nil", "right": "nil", "bottom": "nil", "insideH": "nil", "insideV": "nil"}, "widthType": "pct"}, "columns": {"volume": {"width": "3000"}, "benefit": {"width": "3000"}, "carrier": {"width": "2500"}}}'::jsonb,
+                CURRENT_TIMESTAMP
+                )
+            ON CONFLICT (properties)
+                DO UPDATE SET
+                json_data = EXCLUDED.json_data,
+                last_modified_by = EXCLUDED.last_modified_by,
+                last_modified_date = CURRENT_TIMESTAMP
+                RETURNING json_storage_id, json_storage_uuid, properties, json_data, last_modified_by, last_modified_date
+                )
+            -- Insert audit entry
+            INSERT INTO config.audit_log_json_storage (
+                json_storage_id,
+                json_storage_uuid,
+                revision_id,
+                revision_type,
+                properties,
+                json_data,
+                last_modified_by,
+                last_modified_date
+            )
+            SELECT
+                uj.json_storage_id,
+                uj.json_storage_uuid,
+                ir.audit_log_revision_id,
+                1,  -- revision_type: 1 = insert/update
+                uj.properties,
+                uj.json_data,
+                uj.last_modified_by,
+                uj.last_modified_date
+            FROM upserted_json uj, inserted_revision ir;
+            ]]>
+        </sql>
+    </changeSet>
+    <changeSet author="Ajay" id="728671691900-18">
+        <sql splitStatements="false">
+            <![CDATA[
+            -- Insert revision entry and capture its ID
+            WITH inserted_revision AS (
+            INSERT INTO config.audit_log_revision (auditor, "timestamp")
+            VALUES ('system', CAST(EXTRACT(EPOCH FROM CURRENT_TIMESTAMP) AS bigint))
+                RETURNING audit_log_revision_id
+                ),
+                upserted_json AS (
+            INSERT INTO config.json_storage (
+                json_storage_uuid,
+                properties,
+                created_by,
+                created_date,
+                last_modified_by,
+                json_data,
+                last_modified_date
+            )
+            VALUES (
+                gen_random_uuid(),
+                '{"reportStyle": "SurveyReport"}'::jsonb,
+                'system',
+                CURRENT_TIMESTAMP,
+                'system',
+                '{
+    "rows": {
+        "header": {
+            "cell": {
+                "width": "2500",
+                "verticalAlign": "center",
+                "backgroundColor": "0B3D2E"
+            },
+            "text": {
+                "bold": true,
+                "color": "FFFFFF",
+                "fontSize": "26",
+                "alignment": "center"
+            },
+            "height": "550"
+        },
+        "benefit": {
+            "height": "350",
+            "benefitCell": {
+                "width": "3000",
+                "verticalAlign": "center"
+            },
+            "benefitText": {
+                "bold": false,
+                "color": "0B3D2E",
+                "fontSize": "22",
+                "alignment": "left"
+            },
+            "carrierCell": {
+                "width": "2500",
+                "verticalAlign": "center"
+            },
+            "carrierText": {
+                "bold": false,
+                "color": "0B3D2E",
+                "fontSize": "22",
+                "alignment": "center"
+            }
+        },
+        "section": {
+            "cell": {
+                "width": "6000",
+                "verticalAlign": "center",
+                "backgroundColor": "2ECC71"
+            },
+            "text": {
+                "bold": true,
+                "color": "0B3D2E",
+                "fontSize": "24",
+                "alignment": "center"
+            },
+            "height": "400"
+        },
+        "subheader": {
+            "cell": {
+                "width": "1200",
+                "verticalAlign": "center",
+                "backgroundColor": "2ECC71"
+            },
+            "text": {
+                "bold": true,
+                "color": "0B3D2E",
+                "fontSize": "22",
+                "alignment": "center"
+            },
+            "height": "400"
+        },
+        "custom" : {
+            "cellMaxWidth": "5000",
+            "cellMinWidth": "2000"
+        }
+    },
+    "table": {
+        "width": "5000",
+        "borders": {
+            "top": "nil",
+            "left": "nil",
+            "right": "nil",
+            "bottom": "nil",
+            "insideH": "nil",
+            "insideV": "nil"
+        },
+        "widthType": "pct"
+    },
+    "columns": {
+        "volume": {
+            "width": "3000"
+        },
+        "benefit": {
+            "width": "3000"
+        },
+        "carrier": {
+            "width": "2500"
+        }
+    }
+}'::jsonb,
+                CURRENT_TIMESTAMP
+                )
+            ON CONFLICT (properties)
+                DO UPDATE SET
+                json_data = EXCLUDED.json_data,
+                last_modified_by = EXCLUDED.last_modified_by,
+                last_modified_date = CURRENT_TIMESTAMP
+                RETURNING json_storage_id, json_storage_uuid, properties, json_data, last_modified_by, last_modified_date
+                )
+            -- Insert audit entry
+            INSERT INTO config.audit_log_json_storage (
+                json_storage_id,
+                json_storage_uuid,
+                revision_id,
+                revision_type,
+                properties,
+                json_data,
+                last_modified_by,
+                last_modified_date
+            )
+            SELECT
+                uj.json_storage_id,
+                uj.json_storage_uuid,
+                ir.audit_log_revision_id,
+                1,  -- revision_type: 1 = insert/update
+                uj.properties,
+                uj.json_data,
+                uj.last_modified_by,
+                uj.last_modified_date
+            FROM upserted_json uj, inserted_revision ir;
+            ]]>
+        </sql>
+    </changeSet>
+</databaseChangeLog> 

@@ -1,0 +1,94 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="1728671691895-20">
+        <dropTable tableName="audit_log_company"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1728671691895-21">
+        <dropTable tableName="company"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1728671691895-22">
+        <createTable tableName="audit_log_customer">
+            <column name="customer_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_customer_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_customer_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="last_modified_by" type="VARCHAR(255)"/>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="customer_uuid" type="UUID"/>
+            <column name="details" type="JSONB"/>
+            <column name="name" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1728671691895-23">
+        <createTable tableName="customer">
+            <column autoIncrement="true" name="customer_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="customer_pkey"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="customer_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="details" type="JSONB"/>
+            <column name="name" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1728671691895-24">
+        <createIndex indexName="idx_customer_name" tableName="customer">
+            <column name="name"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1728671691895-25">
+        <addUniqueConstraint columnNames="customer_uuid" constraintName="uk_4euqjmindyyv46kq69bubdno2" tableName="customer"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1728671691895-26">
+        <addForeignKeyConstraint baseColumnNames="revision_id" baseTableName="audit_log_customer" constraintName="fk9cia139uh46ofkdcgnk46wif4" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="audit_log_revision_id" referencedTableName="audit_log_revision" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1728671691895-27">
+        <dropForeignKeyConstraint baseTableName="quote" constraintName="fk53lqs6itljg80vqse5ry7ld4s"/>
+        <addForeignKeyConstraint baseColumnNames="plan_id" baseTableName="quote" constraintName="fk53lqs6itljg80vqse5ry7ld4s" deferrable="false" initiallyDeferred="false" onDelete="CASCADE" onUpdate="CASCADE" referencedColumnNames="plan_id" referencedTableName="plan" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1728671691895-28">
+        <dropForeignKeyConstraint baseTableName="plan" constraintName="fkqb5poetmrhp9x2mhthu7tq736"/>
+        <addForeignKeyConstraint baseColumnNames="proposal_id" baseTableName="plan" constraintName="fkqb5poetmrhp9x2mhthu7tq736" deferrable="false" initiallyDeferred="false" onDelete="CASCADE" onUpdate="CASCADE" referencedColumnNames="proposal_id" referencedTableName="proposal" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-29">
+        <addColumn tableName="audit_log_proposal">
+            <column name="status" type="VARCHAR(255)"/>
+        </addColumn>
+        <addColumn tableName="proposal">
+            <column name="status" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-30">
+        <sql>
+            UPDATE proposal SET status = 'OPEN';
+            UPDATE audit_log_proposal SET status = 'OPEN';
+        </sql>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-31">
+        <addColumn tableName="audit_log_proposal">
+            <column name="customer_id" type="BIGINT"/>
+        </addColumn>
+        <addColumn tableName="proposal">
+            <column name="customer_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>

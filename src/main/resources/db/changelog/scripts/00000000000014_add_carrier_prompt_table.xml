@@ -1,0 +1,66 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="728671691895-64">
+        <createTable tableName="carrier_prompt">
+            <column name="carrier_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="prompt_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey tableName="carrier_prompt" columnNames="carrier_id,prompt_id" constraintName="pk_carrier_prompt"/>
+
+        <addForeignKeyConstraint
+                baseTableName="carrier_prompt"
+                baseColumnNames="carrier_id"
+                referencedTableName="carrier"
+                referencedColumnNames="carrier_id"
+                constraintName="fk_carrier_prompt_carrier"
+                onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint
+                baseTableName="carrier_prompt"
+                baseColumnNames="prompt_id"
+                referencedTableName="prompt"
+                referencedColumnNames="prompt_id"
+                constraintName="fk_carrier_prompt_prompt"
+                onDelete="CASCADE"/>
+        <createTable tableName="audit_log_carrier_prompt">
+            <column name="carrier_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_carrier_prompt_pkey"/>
+            </column>
+            <column name="prompt_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_carrier_prompt_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_carrier_prompt_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-65">
+        <dropColumn tableName="carrier">
+            <column name="prompt_id" />
+        </dropColumn>
+        <dropColumn tableName="audit_log_carrier">
+            <column name="prompt_id" />
+        </dropColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-66">
+        <addColumn tableName="prompt">
+            <column name="type" type="VARCHAR(255)" />
+        </addColumn>
+        <addColumn tableName="audit_log_prompt">
+            <column name="type" type="VARCHAR(255)" />
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-67">
+        <sql>
+            UPDATE prompt set type = 'GENERAL';
+        </sql>
+    </changeSet>
+</databaseChangeLog>
+
+

@@ -1,0 +1,39 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="728671691895-34">
+        <addColumn tableName="proposal">
+            <column name="code" type="VARCHAR(255)"/>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="description" type="TEXT"/>
+        </addColumn>
+        <addColumn tableName="audit_log_proposal">
+            <column name="code" type="VARCHAR(255)"/>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="description" type="TEXT"/>
+        </addColumn>
+        <addColumn tableName="customer">
+            <column name="code" type="VARCHAR(255)"/>
+        </addColumn>
+        <addColumn tableName="audit_log_customer">
+            <column name="code" type="VARCHAR(255)"/>
+        </addColumn>
+        <sql>
+            ALTER TABLE proposal
+            DROP COLUMN proposal_number;
+
+            ALTER TABLE audit_log_proposal
+            DROP COLUMN proposal_number;
+
+            DROP SEQUENCE proposal_number_sequence;
+        </sql>
+        <sql>
+            UPDATE customer set code = name || customer_id;
+
+            ALTER TABLE customer
+            ALTER COLUMN code SET NOT NULL;
+
+            ALTER TABLE customer
+            ADD CONSTRAINT unique_customer_code UNIQUE (code);
+        </sql>
+    </changeSet>
+</databaseChangeLog>

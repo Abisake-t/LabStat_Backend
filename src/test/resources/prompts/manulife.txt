@@ -1,0 +1,842 @@
+The following is a request for an insurance plan quote and a piece of OCR'd text from a document that contains
+the response to the request from the respective insurance provider.
+
+The Plan Design represents an insurance quote request. The text is the response from an insurance carrier,
+the fields in the text may have different names that the ones in the plan design. I would like you
+to extract the plan design values from the text and set them to the response schema to the best of your ability.
+If a field is listed as not provided in the document text, please indicate that in the response schema. If you can't
+find a field in the text, leave it blank.
+
+Also, please note any plan deviations mentioned in the document and put those in the response schema deviations field.
+
+Do not fabricate data. Check your work twice before responding.
+Make sure that your response only includes the response schema, and no additional words.
+
+
+Plan Design:
+{"lifeInsuranceADAD":{"show":false,"coverageLI":"","ageReduction":"","terminationAgeLife":"","terminationAgeADAD":""},"dependentLife":{"show":false,"spouse":"","child":""},"shortTermDisability":{"show":false,"elimination":""},"longTermDisability":{"show":false,"coverageLTD":"","eliminationPeriod":"","benefitPeriod":"","benefitMaximumLTD":"","definitionOfDisability":"","taxable":"","quoteToNEMOrMax":"","terminationAgeLTD":""},"extendedHealth":{"show":false,"annualDeductibleEHC":"","coInsuranceEHC":"","paramedicalMaximum":"","psychologistOrSpeechTherapist":"","visionCare":"","eyeExams":"","privateDutyNursingMaximum":"","semiPrivateHospital":"","hearingAids":"","outOfCountryTravel":"","terminationAgeEHC":""},"prescriptionDrugs":{"show":false,"drugDeductible":"","prescriptionDrugCoInsurance":"","prescriptionMaximum":"","prescriptionDrugType":"","prescriptionPayDirectDrugCard":"","reimbursement":""},"dental":{"show":false,"annualDeductibleDental":"","basicCoInsurance":"","majorCoInsurance":"","orthodonticCoInsurance":"","basicDentalMaximum":"","majorDentalMaximum":"","basicAndMajorDentalMaximum":"","orthodonticLifetimeMaximum":"","dentalRecall":"","terminationAgeDental":""},"criticalIllness":{"show":false,"amountCI":"","coverageCI":"","terminationAgeCI":""}}
+
+Text:
+III  Manulife
+REDACTED
+Group Benefits Proposal
+Group Benefits
+Date Prepared:                 March 4, 2024
+Effective Date of Coverage:        May 1, 2024
+Plan Advisor:                   S+F Group Benefits Inc., S+F Group Benefits Inc.
+Why Manulife?
+Outstanding Service and Support:
+Financial Strength              A carrier you can trust
+Tailored Benefit Solutions         Designed to meet your unique needs
+Exceptional Customer Service      Two easy ways to find answers:
+Industry-leading secure internet sites
+Responsive customer service team
+Fast and Easy Implementation      Personal employee packages
+Plan Administrator welcome call
+Robust training resources
+Value-added services set us apart:
+Health Service Navigator          Helps employees navigate the Canadian Health care system; find local
+physicians; get provincial health plan info; research illnesses, treatments and
+prescriptions; and access world class doctors for second opinions
+Meeting even more of our clients' needs:
+Trip Cancellation Insurance        Available to plan sponsors as an optional add-on to their Emergency Travel
+Assistance (ETA) plans.
+Personal Benefits               Affordable, portable coverage with:
+No administration
+No payroll deductions to coordinate:
+The member is billed directly by Manulife
+The contract is with the plan member
+No extra cost to add it to your benefits plan
+Innovative Solutions:
+DrugWatch                   A rigorous oversight program designed to ensure plan sponsors are getting
+value for the dollars they spend as drug costs increase.
+My Drug Plan                  Provides centralized and easy access to all of Manulife's pharmacy-related
+resources and programs including our industry-leading drug lookup tool.
+Specialty Drug Care Program       Provides plan sponsors with a solution for specialty drug management aimed at
+delivering cost savings and improving health outcomes.
+Workplace solutions for mental      Offers tools and resources for both employees and
+health                      managers. (www.manulife.ca/mentalhealth)
+Mobile access                 Allows employees to use web-enabled devices to easily submit claims, review
+recent claims/claim details, view plan-specific messages, and access their
+benefit card.
+*Due to regulatory restrictions, not available in Quebec. Case management services are available in Quebec on a fee for service basis.
+REDACTEDQuote ID: Q0230387                           2                      IIIManulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Premium & Rate Summary
+Effective Date of Coverage:                  May 1, 2024
+Proposal valid until:                       May 28, 2024
+Thank you for considering The Manufacturers Life Insurance Company (Manulife) as your provider of
+group benefits. Here is an overview of our proposed pricing:
+Premium Summary - Current Plan*
+Benefit Plan                            PremiumRenewalMonthly     Monthly Premium**Manulife Proposed  Manulife vsRenewal
+Account 001 - Class A                           $2,546.26           $1,859.87      -27.0%
+Total                                      $2,546.26           $1,859.87       -27.0%
+Please note:
+Based on a 12 Months renewal period.
+Rate Guarantee: 36 months (Life, AD&D), 24 months (EHC, Dental)
+The rate guarantee will no longer be valid if:
+The number of employees covered drops by more than 15% in a year during the guarantee period.
+There is material change to the plan design.
+The client undergoes a merger/acquisition or restructuring.
+The client has announced lay-off, issued leave of absence or termination between the time of quote and the
+effective date of the implementation resulting in a reduction by the greater of 1 life or 20% of employees listed in
+the proposal.
+2 Year Renewal Cap 13%/15%
+Standard underwriting formulas will be used to determine the required renewal adjustment following the shortest rate
+guarantee period. The increase will be viewed as an aggregate increase on the group's total premium. A 13% renewal cap
+applies at the first rate change and a 15% renewal cap applies at the second rate change.
+Premium Summary - Alternate Plans*
+Benefit Plan                                                  Manulife ProposedMonthly Premium
+ALT 1 - add Dependent Life, 90% EHC, Unlimited Drug Max, Vision $400
+Account 001 - Class A                                                        $1,864.84
+Total                                                                  $1,864.84
+REDACTEDQuote ID: Q0230387                           3                      IIIManulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Benefit Plan                                                  Monthly PremiumManulife Proposed
+Please note:
+Based on a 12 Months renewal period.
+Rate Guarantee: 36 months (Life, AD&D, Dependent Life), 24 months (EHC, Dental)
+The rate guarantee will no longer be valid if:
+The number of employees covered drops by more than 15% in a year during the guarantee period.
+There is material change to the plan design.
+The client undergoes a merger/acquisition or restructuring.
+The client has announced lay-off, issued leave of absence or termination between the time of quote and the
+effective date of the implementation resulting in a reduction by the greater of 1 life or 20% of employees listed in
+the proposal.
+2 Year Renewal Cap 13%/15%
+Standard underwriting formulas will be used to determine the required renewal adjustment following the shortest rate
+guarantee period. The increase will be viewed as an aggregate increase on the group's total premium. A 13% renewal cap
+applies at the first rate change and a 15% renewal cap applies at the second rate change.
+* Premiums do not include any optional benefits
+** plus sales taxes (if applicable)
+REDACTEDQuote ID: Q0230387                           4                      IIIManulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Rate Summary - Current Plan
+Account 001 - Class A
+Benefit          Volume  No. ofLives    RateRenewal MonthlyPremium     Manulife ProposedRate    Premium**   ManulifeRenewalvs      Payroll% of
+Life
+Basic Life           $150,000   6       $0.369      $55.35     $0.213      $31.95     -42.3%      0.0%
+Non-evidence Limit    $25,000
+AD&D             $150,000   6       $0.050       $7.50     $0.064       $9.60     28.0%       0.0%
+Extended Health Care
+Single                      1       $109.30      $109.30     $82.58      $82.58     -24.4%       0.1%
+Couple                      3      $217.49      $652.47    $163.97     $491.91     -24.6%       0.6%
+Family                      2      $289.12      $578.24    $217.91      $435.82     -24.6%       0.6%
+Total                       6                $1,340.01              $1,010.31     -24.6%       1.3%
+Dental
+Single                      1       $92.10      $92.10     $61.04      $61.04     -33.7%       0.1%
+Couple                      3      $179.10      $537.30    $129.27     $387.81     -27.8%       0.5%
+Family                      2      $257.00      $514.00    $179.58     $359.16     -30.1%       0.5%
+Total                       6                $1,143.40               $808.01     -29.3%       1.0%
+Total                                        $2,546.26              $1,859.87     -27.0%      2.4%
+** plus sales taxes (if applicable)
+Rate Summary - Alternate Plans
+Account 001 - Class A
+Benefit                 Volume     No. ofLives   Monthly RateAlternateManulife     Premium**AlternateManulifeMonthly    % Change toProposedManulife
+ALT 1 - add Dependent Life, 90% EHC, Unlimited Drug Max, Vision $400*
+Life
+Basic Life                   $150,000    6           $0.213        $31.95         0.0%
+Non-evidence Limit        $25,000
+AD&D                      $150,000    6           $0.064        $9.60         0.0%
+Dependent Life                          5           $1.142        $5.71
+Extended Health Care
+1           $82.52        $82.52         -0.1%
+3          $163.85       $491.55         -0.1%
+REDACTEDQuote ID: Q0230387                           5                       IIIManulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Benefit                 Volume     No. ofLives   Monthly RateAlternateManulife     PremiumAlternateManulifeMonthly**   % Change toProposedManulife
+2          $217.75       $435.50         -0.1%
+Total                                6                     $1,009.57
+Dental
+Single                                1           $61.04        $61.04         0.0%
+Couple                               3          $129.27       $387.81         0.0%
+Family                               2          $179.58       $359.16         0.0%
+Total                                 6                       $808.01
+*Alternate plan designs may affect pricing for benefits where plan design has not changed. This is due to expense factor changes at
+the group level. The Rate Summary for alternate plans only displays the rates for benefits where pricing has been impacted by either
+plan design changes or expense factor changes.
+** plus sales taxes (if applicable)
+REDACTEDQuote ID: Q0230387                           6                       IIIManulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Rate Summary - Optional and Additional Benefits
+Current Plan
+Account 001 - Class A
+Personal Benefits - Life
+Monthly Rates per $1,000 of Coverage
+Age Band                  Male                          Female
+Smoker      Non-Smoker       Smoker         Non-Smoker
+<25                $0.15          $0.09           $0.05             $0.03
+25 29              $0.09          $0.06            $0.04             $0.03
+30 34              $0.12          $0.07            $0.05             $0.03
+35 39              $0.14          $0.08            $0.07             $0.04
+40 44              $0.18          $0.10           $0.11             $0.06
+45 49              $0.29          $0.16            $0.22             $0.12
+50 54              $0.51           $0.28            $0.41             $0.23
+55 59              $0.97          $0.53            $0.79             $0.43
+60 64              $1.61           $0.85            $1.34             $0.71
+65 69              $2.91          $1.63           $2.41             $1.35
+Child Coverage : Flat amount of coverage : $20,000 per eligible dependent child
+The total premium for coverage for all children is $1.60 per month.
+How do | calculate my monthly premium?
+Calculating premium can be done in a few easy steps:
+Step 1: Determine the amount of coverage you want.
+Step 2: Calculate the number of units of $1,000. For example, $25,000 of coverage is 25 units.
+Step 3: Locate the premium rate on the table based on your age, gender and smoking status.
+Step 4: Multiply the number of units of coverage by the premium rate to calculate your monthly
+premium.
+Personal Life Insurance is offered through Manulife (The Manufacturer's Life Insurance Company)
+REDACTEDQuote ID: Q0230387                           7                     III Manulife
+E. & O.E.                                                        www.manulife.ca/groupbenefits
+Personal Benefits - Critical Illness
+Monthly Rates per $1,000 of Coverage
+Age Band                  Male                          Female
+Smoker      Non-smoker       Smoker         Non-Smoker
+<25                $0.20          $0.18            $0.20             $0.18
+25 29              $0.22          $0.19            $0.22             $0.21
+30 34              $0.27          $0.22            $0.29             $0.26
+35 39              $0.39          $0.27            $0.41             $0.33
+40 44              $0.61           $0.37            $0.60             $0.45
+45 49              $1.01          $0.56            $0.89             $0.64
+50 54              $1.71           $0.91            $1.34             $0.90
+55 59              $2.80          $1.45           $2.03             $1.23
+60 64              $4.16          $2.24            $2.86             $1.66
+65 69              $6.24          $3.61            $4.33             $2.64
+Child Coverage : Flat amount of coverage : $10,000 per eligible dependent child
+The total premium for coverage for all children is $3.70 per month.
+How do I calculate my monthly premium?
+Calculating premium can be done in a few easy steps:
+Step 1: Determine the amount of coverage you want.
+Step 2: Calculate the number of units of $1,000. For example, $25,000 of coverage is 25 units.
+Step 3: Locate the premium rate on the table based on your age, gender and smoking status.
+Step 4: Multiply the number of units of coverage by the premium rate to calculate your monthly
+premium.
+Personal Life Insurance is offered through Manulife (The Manufacturer's Life Insurance Company)
+Healthcare Online
+Primary Care
+Eligible Employees                            Rate per Employee          Monthly
+Premium
+6                                          $3.55                     $21.30
+Please note the following:
+When Manulife becomes your insurer, we reserve the right to reassess and adjust this proposal, including
+the premium rates, to reflect any changes including, but not limited to:
+the Effective Date of Coverage,
+the First Renewal Date,
+Plan Sponsor information,
+Plan Member information,
+benefit plan designs, and,
+commissions and fees.
+REDACTEDQuote ID: Q0230387                           8                     III Manulife
+E. & O.E.                                                        www.manulife.ca/groupbenefits
+Assumptions and Deviations
+Assumptions
+There are currently no disabled lives unless noted in specifications.
+Employer's contribution to the plan must be at least 50% of total premium.
+Where not noted in your proposal request, we have quoted our Manulife standards.
+Employees with dependents have selected dependent coverage unless their spouse has similar
+coverage under another carrier.
+Manulife reserves the right to re-evaluate the proposed position if the group's EP3 information
+changes materially at the time of issue.
+Certificate exclusions may apply to groups newly eligible for EP3 or previously ineligible and
+becoming eligible for EP3 due to a change in plan design or funding arrangement. A claims audit
+will be conducted to identify pre-existing conditions.
+Deviations
+General/Other:
+Our assessment assumes that the experience provided includes all claims paid (that is,
+includes all claims that exceed the pooling threshold)
+We have assumed the sex of all employees based on the provided names.
+We conducted a review of your booklet and/or benefit summary, noting high-level
+enhancements and deviations. Unless otherwise stated, we have quoted in accordance with
+Manulife's standards for plan design and benefit maximums.
+Life & AD&D:
+Reduction Schedule: Reduce by 50% at age 65 VS. reduces to 25% at age 65.
+Termination Age: AD&D: 71 VS. Age 75 requested
+Extended Health Care:
+Drugs: Quoted DTF Prescription only as we are unable to accommodate Assure National
+Formulary and additional 10% when filled through PocketPills
+Vaccines: Excluded all vaccines vs travel vaccines only requested to be excluded.
+Professional Services: Excluded Kinesiologist practitioner
+Professional Services: Calendar Year Maximum: $600/year for Speech Therapy and Audiology
+(combined) VS. $600/year for Speech Therapy and $500/year for Audiology
+Professional Services: Calendar Year Maximum: Excluded $2,500 combined annual maximum
+Enhanced Plus paramedical packages has the following practitioners combined: Naturopath
+and Dietician (combined), Physiotherapy and Athletic Therapy (combined), Podiatrist and
+Chiropodist (combined), Psychologist, Clinical Counsellor, Marriage and Family Therapist,
+Psychoanalyst, Social Worker and Psychotherapist (combined), Speech Therapy and
+Audiology (combined)
+Orthotics: $400/3 years VS. $200/year
+REDACTEDQuote ID: Q0230387                           9                      IIIManulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Hearing aids: $500/5 years vs $700/5 years
+Wigs: $250/lifetime vs. $1,000
+For any other major medical expense please consult your Manulife representative
+In-Canada Medical Travel is covered up to $1,000/24 months for round trips over 1,000km,
+with up to $75/day for accommodations and up to $50/day for meals VS. $750/24 months for
+round trips over 300km, with up to $75/day for accommodations and no coverage for meals.
+Eye Exams: R&C vs $75 requested
+Nursing care: $10,000/year VS. $25,000/2 years
+Out of Country: All Ages: 60 days VS. 30 to 180 days
+Termination: Age 85 VS. 80 requested
+ALT 1 - IDP Eligibility- Change of drug max for currently IDP eligible groups: Plan sponsors
+with IDP eligible plans that include a drug maximum and who elect to increase the drug
+maximum or move to an unlimited drug plan, will be subject to a claims audit and potential
+partial certificate exclusions. An audit will be conducted on the plan's 12 months of experience
+after the effective date of the change.
+According to CIDPC rules, all individuals with amounts over the former maximum in the 12
+months following the amendment change date, will be limited to the former plan maximum for
+IDP/EP3 pooling.
+Dental:
+Scaling Units: 6 units plus 1 per recall VS. 12 units/year requested
+Termination: Age 85 VS. 80 requested
+REDACTEDQuote ID: Q0230387                           10                      III Manulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Benefit Summary
+Table of Classes
+Benefit Plan     Account                         Class
+Current Plan       001 - REDACTED                     A - All Employees
+ALT 1 add       001 - REDACTED                     A - All Employees
+Dependent Life, 90%
+EHC, Unlimited Drug
+Max, Vision $400
+The following Benefit Summary applies to all classes, except where differences are noted.
+Basic Life
+Class A
+All Employees
+Benefit Amount                 $25,000
+Waiver of Premium Qualifying Period    Same as LTD Elimination Period. If this Class does not have LTD coverage then
+the Qualifying Period is 182 days
+Definition of Disability             Same as LTD Definition of Disability. If this Class does not have LTD coverage
+then the Definition of Disability is Any Occupation
+Non-evidence Limit               $25,000
+Legacy Coverage Limit            $25,000
+Termination Age                Basic Life amounts reduce by 50% at age 65 and terminate at age 75, or earlier
+retirement.
+Accidental Death & Dismemberment
+Class A
+All Employees
+Benefit Amount                 $25,000
+AD&D Plan Type                Enhanced Plan II - includes rehabilitation, repatriation, family transportation,
+spousal occupational training, dependent education
+Waiver of Premium               Included
+Definition of Disability             Same as LTD Definition of Disability. If this Class does not have LTD coverage
+then the Definition of Disability is Any Occupation
+Termination Age                AD&D amounts reduce by 50% at age 65 and terminate at age 71, or earlier
+retirement.
+Dependent Life
+Class A
+All Employees
+Benefit Amount                 Not Applicable
+Child Eligibility                  Not Applicable
+Definition of Dependent            Not Applicable
+Survivor Benefit                 Not Applicable
+Termination Age                Not Applicable
+ALT 1 - add Dependent Life, 90% EHC, Unlimited Drug Max, Vision $400 - Same as Current except for:
+Benefit Amount                 Spouse: $5,000; Each child: $2,500
+REDACTEDQuote ID: Q0230387                           11                      III Manulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Child Eligibility                  Coverage at live birth
+Definition of Dependent            Student: Under 25 years of age
+Non-Student: Under 21 years of age
+Survivor Benefit                 Included - 24 months
+Termination Age                75, or earlier retirement
+Extended Health Care
+Class A
+All Employees
+Overall
+Overall Deductible               Nil
+Overall Maximum                Unlimited
+Class A
+All Employees
+Drugs
+Drug Plan                    DTF
+Reimbursement Type             Pay Direct Drugs (Drug Card)
+Drug Option                   Voluntary Generic
+Drug Maximum                 $50,000 per calendar year
+Drug Coinsurance               90% in Formulary, 50% out of Formulary
+Drug Deductible                 Nil
+Per Prescription Deductible          Nil
+Dispensing Fee Cap              No dispensing fee cap
+Vaccines                     Excluded
+Lifestyle Drugs                 Contraceptives
+ALT 1 - add Dependent Life, 90% EHC, Unlimited Drug Max, Vision $400 - Same as Current except for:
+Drug Plan                    Prescription
+Drug Maximum                 Unlimited
+Drug Coinsurance               90%
+Class A
+All Employees
+Professional Services
+Professional Services Coverage       Enhanced Plus
+Coinsurance                   100%
+Deductible                    Nil
+Paramedical Practitioners           Chiropractor - $500 maximum
+Paramedical Practitioners           Osteopath - $300 maximum
+Paramedical Practitioners           Massage therapist - $500 maximum
+Paramedical Practitioners           Acupuncturist - $500 maximum
+Paramedical Practitioners           Chiropodist/Podiatrist - $500 maximum
+Paramedical Practitioners           Dietician/Naturopath - $500 maximum
+Paramedical Practitioners           Audiologist/Speech therapist - $600 maximum
+Paramedical Practitioners           Athletic therapist/Physiotherapist - $500 maximum
+Paramedical Practitioners           Psychologist/Clinical Counsellor/Marriage and Family
+Therapist/Psychoanalyst/Social Worker/Psychotherapist - $600 maximum
+ALT 1 - add Dependent Life, 90% EHC, Unlimited Drug Max, Vision $400 - Same as Current except for:
+Professional Services Coverage       Enhanced Plus with a $500 maximum per practitioner
+REDACTEDQuote ID: Q0230387                           12                     IIIManulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Coinsurance                   90%
+Paramedical Practitioners           Chiropractor, Osteopath, Massage therapist, Acupuncturist, Athletic
+therapist/Physiotherapist, Psychologist/Clinical Counsellor/Marriage and Family
+Therapist/Psychoanalyst/Social Worker/Psychotherapist, Chiropodist/Podiatrist,
+Dietician/Naturopath, Audiologist/Speech therapist
+Class A
+All Employees
+Hospital
+Coverage                     Semi-Private with convalescent
+Coinsurance                   100%
+ALT 1 - add Dependent Life, 90% EHC, Unlimited Drug Max, Vision $400 - Same as Current except for:
+Coinsurance                   90%
+Class A
+All Employees
+Vision Care
+Vision Maximum                $200 per 2 calendar years for adult and every calendar year for children
+Eye Exam Maximum              1 Eye Exam per 2 calendar years for adult and every calendar year for children
+Coinsurance                   100%
+ALT 1 - add Dependent Life, 90% EHC, Unlimited Drug Max, Vision $400 - Same as Current except for:
+Vision Maximum                $400 per 2 calendar years
+Eye Exam Maximum              1 Eye Exam per 2 calendar years
+Coinsurance                   90%
+Class A
+All Employees
+Medical Services and Supplies
+Coinsurance                   100%
+Surgical Stockings               $400 per calendar year
+Orthopaedic Shoes & Orthotics       Orthopaedic Shoes: $150 per calendar year
+Orthotics: $400 per 3 calendar years
+Hearing Aids                   $500 per 5 calendar years
+Wigs                       Included
+Accidental Dental                Unlimited
+Out of Country Referral            50% to $3,000 maximum for 3 calendar years
+In-Canada Medical Travel           $1,000 maximum per 24 months
+ALT 1 - add Dependent Life, 90% EHC, Unlimited Drug Max, Vision $400 - Same as Current except for:
+Coinsurance                   90%
+Class A
+All Employees
+Pooled
+Coinsurance                   100%
+Private Duty Nursing              $10,000 per calendar year
+Health Service Navigator           Included
+Class A
+All Employees
+Out of Country Services
+Out of Country Maximum (including     $5,000,000 lifetime maximum (60 day trip duration)
+Emergency Travel Assistance)
+REDACTEDQuote ID: Q0230387                           13                     IIIManulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Trip Cancellation Insurance          Included
+Class A
+All Employees
+Other Provisions
+Online Claims Submission          Included
+Termination Age                85, or earlier retirement
+Dependent Definition              Student: Under 25 years of age
+Non-Student: Under 21 years of age
+Survivor Benefit                 Included - 24 months
+Dental
+Class A
+All Employees
+Overall
+Overall Deductible               Nil
+Class A
+All Employees
+Basic Services
+Coinsurance                   80%
+Class A
+All Employees
+Major Restorative Services
+Coinsurance                   50%
+Level 1 4 Maximum              $2,000 per calendar year
+Class A
+All Employees
+Other Provisions
+Dental Recall                  2 exams per calendar year
+Scaling Units                  6 units plus 1 per recall
+Dental Fee Guide                Current
+Specialist Fee Guide              Excluded
+Fluoride Treatment               Child and Adult
+Online Claims Submission          Included
+Dependent Definition              Student: Under 25 years of age
+Non-Student: Under 21 years of age
+Survivor Benefit                 Included - 24 months
+Termination Age                85, or earlier retirement
+ALT 1 - add Dependent Life, 90% EHC, Unlimited Drug Max, Vision $400 - Same as Current except for:
+Dental Recall                  6 months
+Additional Benefits
+Class A
+All Employees
+Enhanced      A single, integrated digital experience that combines the power of health, wellness, and benefits
+Manulife Mobile  together - making it easier for members to take steps towards a healthier future. Members can improve
+REDACTEDQuote ID: Q0230387                           14                      IIIManulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+experience     their health, connect with care, and manage their benefits with ease - all in one place.
+(coming in 2024)  Features include:
+Health profile "About Me": A health assessment helps us get to know members, their health,
+and personalizes the experience for them.
+Health programs: Our sophisticated insights help identify health needs (based on claims,
+health profile, and behaviour) to guide members towards a healthier future. Personalized
+programs are strategically sequenced to drive engagement and deliver measurable results.
+Benefits literacy programs: Educational programs help members understand the "ins and
+outs" of their benefits plan.
+Rewards: Streaks and badges keep members motivated along the way.
+Get care: Members get access to eligible care providers right from the app. They can also
+navigate and interact with products and services available through their benefits plan -
+empowering them to be their best health advocate.
+Live chat: If members have questions, they can connect with an agent in real-time via live chat
+for support.
+Employee &     Employee & Family Assistance Program (EFAP) is designed to support small business owners. It
+Family        includes:
+Assistance           Unlimited access to short-term counselling
+Key person advice line
+Online resources
+Elder and Family Care Service
+Trauma response service
+Personal       Personal Life coverage offers:
+Benefits             The opportunity to purchase coverage of up to $500,000 in units of $25,000 for each of the
+member and their spouse
+Up to $100,000 for employee and $50,000 for their spouse with no need to provide medical
+details, subject to 24-month pre-existing conditional clause
+A Living Benefit that is equal to 50% of the face amount of the Personal Life coverage, up to a
+maximum of $50,000
+Child life coverage in the amount of $20,000 for each eligible child
+Personal Benefits and Optional Life cannot both be sold to a single client. Only one of these benefits
+can be selected.
+Personal Critical Illness coverage offers:
+Protection for 22 medical conditions
+The opportunity to purchase coverage of up to $150,000 in units of $5,000 for each of the
+member and their spouse
+At age 65, coverage is reduced to 50% of the original policy amount, up to a maximum allowable
+benefit of $50,000.
+Child Critical Illness coverage is also available. It covers 15 medical conditions and provides a flat
+$10,000 of protection for each eligible child.
+Healthcare      Healthcare Online is delivered via the TELUS Health Virtual Care App and gives you 24/7 secure
+Online        access to Canadian healthcare professionals. All right from your mobile device or computer - within
+minutes, in French or English.
+Enjoy on-demand access and avoid spending time traveling to appointments. TELUS Health Virtual
+Care's healthcare professionals can provide:
+Diagnoses
+Advice
+Prescriptions (new and renewals)
+Lab and imaging orders
+Specialist referrals
+REDACTEDQuote ID: Q0230387                           15                     IIIManulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Definitions
+Definition of Member:
+Employees must be working a normal work schedule of at least 25 hours per week over a full calendar
+year, including paid vacation.
+All employees must be actively at work for the Policyholder on a full-time basis at the employee's usual
+place of work in Canada.
+Definition of Dependent:
+A Plan Member's legal or common-law spouse or child up to the age noted within each applicable benefit
+who is insured under the Provincial Plan.
+Definition of Earnings:
+The Plan Member's regular rate of pay, including regular bonuses, overtime pay and commissions.
+Earnings for Commissioned Members will be based on an average of the 2 previous calendar years' T4
+earnings.
+Participation:
+Manulife requires plans with 2 to 9 lives be set up on a Mandatory basis. Mandatory plans require 100 per
+cent of all eligible employees and their dependants to participate in the group insurance plan. The plan
+may be contributory or non-contributory.
+For plans over 9 lives, the plan sponsor can choose to set up the plan as either Mandatory or Non-
+mandatory.
+Non-mandatory plans allow the plan member to decide whether or not to participate in the plan. The
+minimum participation requirement in a Non-mandatory Plan is 75 per cent of eligible employees and their
+dependants. Non-mandatory plans may be contributory or non-contributory.
+A minimum of 2 employees must be covered at all times (except for valid spousal waivers under EHC and
+Dental).
+Waiting Period:
+Benefit Plan           Class              Benefit           EmployeeExisting    EmployeeNew
+Current Plan        Class A         All Benefits                   0 months     3 months
+ALT 1 - add Dependent  Class A
+Life, 90% EHC,Unlimited Drug Max,                  All Benefits                   0 months     3 months
+Vision $400
+REDACTEDQuote ID: Q0230387                           16                     III Manulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Employee Benefit Analysis
+Employee Information
+Current Plan, ALT 1 - add Dependent Life, 90% EHC, Unlimited Drug Max, Vision $400:
+Account 001
+Employee  Sex Age Birth Date Province Earnings    Frequency  Occupation  Class
+CarolNelson     F   43   1 Nov 1980  BC      $12,437      Monthly     Default      A
+LeeEdmond    M   47   1 Feb 1977  BC      $14,102      Monthly     Default      A
+Karim Lalji   M   59   1 Apr 1965  BC      $25,800      Monthly     Default      A
+MemonMuhammad  M   36   1 Mar 1988  BC      $11,075      Monthly     Default      A
+PatrickSlaney     M   45   1 Nov 1978  BC      $8,894       Monthly     Default      A
+Yue Xi     F    37   1 Oct 1986   BC      $6,517       Monthly     Default      A
+Benefit Cost By Employee
+Current Plan:
+Account 001
+Benefit                Volume    EmployerPremium    EmployeePremium    PremiumTotal
+REDACTED    Basic Life                  $25,000        $5.33        $0.00       $5.33
+AD&D                    $25,000       $1.60        $0.00       $1.60
+EHC                      Family      $108.96      $108.95      $217.91
+Dental                     Family       $89.79       $89.79      $179.58
+Total                                $205.68      $198.74      $404.42
+REDACTED    Basic Life                  $25,000       $5.33        $0.00       $5.33
+AD&D                    $25,000       $1.60        $0.00       $1.60
+EHC                      Couple       $81.99       $81.98      $163.97
+Dental                     Couple       $64.64       $64.63      $129.27
+Total                                $153.56      $146.61      $300.17
+REDACTED    Basic Life                  $25,000       $5.33        $0.00       $5.33
+AD&D                    $25,000       $1.60       $0.00       $1.60
+EHC                      Family      $108.96      $108.95      $217.91
+Dental                     Family       $89.79       $89.79      $179.58
+Total                                $205.68      $198.74      $404.42
+REDACTED    Basic Life                  $25,000       $5.33        $0.00       $5.33
+AD&D                    $25,000       $1.60        $0.00       $1.60
+EHC                      Couple       $81.99       $81.98      $163.97
+REDACTEDQuote ID: Q0230387                           17                    IIIManulife
+E. & O.E.                                                        www.manulife.ca/groupbenefits
+Benefit                Volume    EmployerPremium    EmployeePremium    PremiumTotal
+Dental                     Couple       $64.64       $64.63      $129.27
+Total                                $153.56      $146.61      $300.17
+REDACTED      Basic Life                  $25,000       $5.33       $0.00       $5.33
+AD&D                    $25,000       $1.60       $0.00       $1.60
+EHC                      Single       $41.29       $41.29       $82.58
+Dental                     Single       $30.52       $30.52       $61.04
+Total                                 $78.74       $71.81      $150.55
+REDACTED       Basic Life                  $25,000       $5.33       $0.00       $5.33
+AD&D                    $25,000       $1.60       $0.00       $1.60
+EHC                      Couple       $81.99       $81.98      $163.97
+Dental                     Couple       $64.64       $64.63      $129.27
+Total                                $153.56      $146.61      $300.17
+ALT 1 - add Dependent Life, 90% EHC, Unlimited Drug Max, Vision $400:
+Account 001
+Benefit                Volume    EmployerPremium    EmployeePremium    PremiumTotal
+REDACTED    Basic Life                  $25,000       $5.33       $0.00       $5.33
+AD&D                    $25,000       $1.60       $0.00       $1.60
+Dependent Life                 Yes       $1.14       $0.00       $1.14
+EHC                      Family      $108.88      $108.87      $217.75
+Dental                     Family       $89.79       $89.79      $179.58
+Total                                $206.74      $198.66      $405.40
+REDACTED    Basic Life                  $25,000       $5.33       $0.00       $5.33
+AD&D                    $25,000       $1.60       $0.00       $1.60
+Dependent Life                 Yes       $1.14        $0.00       $1.14
+EHC                      Couple       $81.93       $81.92      $163.85
+Dental                     Couple       $64.64       $64.63      $129.27
+Total                                $154.64      $146.55      $301.19
+REDACTED    Basic Life                  $25,000       $5.33       $0.00       $5.33
+AD&D                    $25,000       $1.60       $0.00       $1.60
+Dependent Life                 Yes       $1.14        $0.00       $1.14
+EHC                      Family      $108.88      $108.87      $217.75
+Dental                     Family       $89.79       $89.79      $179.58
+Total                                $206.74      $198.66      $405.40
+REDACTED    Basic Life                  $25,000       $5.33       $0.00       $5.33
+AD&D                    $25,000       $1.60       $0.00       $1.60
+Dependent Life                 Yes       $1.14        $0.00       $1.14
+REDACTEDQuote ID: Q0230387                           18                    III Manulife
+E. & O.E.                                                        www.manulife.ca/groupbenefits
+Benefit                Volume    EmployerPremium    EmployeePremium    PremiumTotal
+EHC                      Couple       $81.93       $81.92      $163.85
+Dental                     Couple       $64.64       $64.63      $129.27
+Total                                $154.64      $146.55      $301.19
+REDACTED      Basic Life                  $25,000       $5.33       $0.00       $5.33
+AD&D                    $25,000       $1.60       $0.00       $1.60
+EHC                      Single       $41.26       $41.26       $82.52
+Dental                     Single       $30.52       $30.52       $61.04
+Total                                 $78.71       $71.78      $150.49
+REDACTED       Basic Life                  $25,000       $5.33       $0.00       $5.33
+AD&D                    $25,000       $1.60       $0.00       $1.60
+Dependent Life                 Yes       $1.14        $0.00       $1.14
+EHC                      Couple       $81.93       $81.92      $163.85
+Dental                     Couple       $64.64       $64.63      $129.27
+Total                                $154.64      $146.55      $301.19
+REDACTEDQuote ID: Q0230387                           19                    IIIManulife
+E. & O.E.                                                        www.manulife.ca/groupbenefits
+Manulife
+Group Benefits Insurance
+Group Benefits Policy Application
+This form must be signed by
+Plan Sponsor's representative
+Plan Sponsor's advisor
+Application for insurance
+The Plan Sponsor's representative must fill out this section on behalf of the Plan Sponsor.
+The receipt of the first month's premium confirms the Plan Sponsor's intent to enter into a contract for group insurance benefits with Manulife
+for the Plan Sponsor's plan members.
+Acceptance of pre-authorized debit payment by Manulife shall not be construed as an acceptance by Manulife of premiums for coverage.
+Group Insurance currently in effect should not be terminated until Manulife has accepted the application and approved coverage with the
+effective date of coverage as requested below.
+If the application is accepted and the effective date approved by Manulife, coverages which require Evidence of Insurability are not effective
+until specifically approved by Manulife underwriting, and acceptance of any funds shall not be construed as an acceptance by Manulife of
+premiums for these additional coverages. Please remember to cancel your current Group coverage once you receive written acceptance of
+your application from Manulife.
+By signing this letter, the Plan Sponsor's representative agrees on behalf of the Plan Sponsor to the terms in this letter.
+Plan Sponsor name
+Full legal name of the business
+REDACTED
+Contract effective date
+Date coverage is to start (dd/mmm/yyyy)
+01  MAY 2024
+Select the sold plan design
+Current Plan
+ALT 1 - add Dependent Life, 90% EHC, Unlimited Drug Max, Vision $400
+Electronic administration of policy agreement
+The Plan Sponsor's representative must agree to the conditions in this section on behalf of the Plan Sponsor
+This Electronic Administration of Policy Agreement is between The Manufacturers Life Insurance Company ("Manulife") and the
+Plan Sponsor,
+Full legal name of the business
+REDACTED         ("Plan Sponsor")
+Whereas Manulife has created an Internet site to assist Group Benefits Plan Sponsors in the routine administration of their plans (the "Site");
+Whereas the Plan Sponsor has requested that Manulife provide it with access to the Site, then in consideration of Manulife providing
+access to the Site to the Plan Sponsor, subject to the terms set out below, the mutual promises set out in this agreement, and other good
+and valuable consideration, the parties agree as follows:
+a) Manulife will provide the Plan Sponsor with access to the Site on condition that the Plan Sponsor complies with the Plan Sponsor
+obligations described in the Terms and Conditions for Use of the Site (the "Terms"), which Terms are found or may be accessed through
+the Site, as well as the Personal Information Protection and Electronic Documents Act, S.C. 2000, c.5 or any supplanting legislation.
+b) The Plan Sponsor shall advise Manulife in writing of the name of the person(s) it designates to administer the Policy (the
+"Plan Administrator"), and shall notify Manulife immediately should the Plan Administrator be changed.
+c) The Plan Sponsor hereby appoints its Plan Administrator to review the Terms on the Plan Sponsor's behalf and agrees that
+electronic acceptance of the Site's Terms (including acceptance of any subsequently updated Terms) by the Plan Administrator shall
+be binding upon the Plan Sponsor. Once accepted, the Terms shall form part of this Agreement.
+d) This Agreement shall terminate automatically on the date the Policy terminates, unless terminated earlier in accordance with the Terms,
+although in either case, certain of the Plan Sponsor's obligations, identified in the Terms shall survive the termination of this Agreement.
+e) The use of the Site shall be deemed to occur in the Province of Ontario, so that the laws of the Province of Ontario and the federal
+laws of Canada applicable therein shall govern the use of the Site and the interpretation of this Agreement.
+REDACTEDQuote ID: Q0230387                           20                      III Manulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Declarations, agreements and authorization
+Plan Sponsor
+The Plan Sponsor's representative must fill out this part on behalf of the Plan Sponsor.
+The Plan Sponsor declares that the statements and answers made in this application, including but not limited to employee information, are
+full, complete, and true as of the date this application is signed. The Plan Sponsor understands and agrees that:
+1. By signing, you are certifying that "I have the authority to bind the Plan Sponsor".
+2. Coverage will not take effect until the application has been accepted and approved, the effective date has been provided by
+The Manufacturers Life Insurance Company (Manulife) from its Canadian Operations Head Office, and the first monthly deposit has been paid.
+3.If this application is accepted and the effective date approved by Manulife, coverages which require Evidence of Insurability are not
+effective until approved by underwriting, and acceptance of any deposit cheque shall not be construed as an acceptance by Manulife of
+premiums for these additional coverages.
+4. Once approved, the application will form part of the contract, including any applicable financial arrangement, including pre-authorized
+debit (PAD) arrangement, between the Plan Sponsor and Manulife.
+5.Misrepresentation of any application and/or employee information may result in any or all of the following, at the option of Manulife:
+rescission or cancellation of the Group Policy; adjustment of the premium and/or benefits; suspension of claim payment; legal action; the
+right to offset Policy claim and commission expenses against premiums paid.
+6. Quebec clients only: The French version of the application was provided, however I wish to complete the English version. As per
+Quebec law, I will receive the policy in both English and French and all further related documentation will be sent exclusively in English.
+The Plan Sponsor will notify Manulife, in writing, of any potential plan member who becomes disabled between the date of this application
+and the effective date of the contract.
+In case of apparent errors or omissions in this application, Manulife will amend this application by noting the change(s) in a Delivery Notice.
+Advisor, as Agent of Record to act on the Plan Sponsor's behalf and authorizes Manulife to provide said Advisor with any informationBy signing and giving this form to Manulife, the Plan Sponsor appoints                                     ,
+Manulife deems relevant to the administration and pricing of the Group Benefits Plan.
+Plan Sponsor Authorization
+Plan Sponsor Signing Authority Name
+Name and title
+Plan Sponsor Signature                                                Date signed
+By signing, you are certifying that "I have the authority to bind the Plan Sponsor".
+(dd/mmm/yyyy)
+Plan Sponsor's advisor
+The Plan Sponsor advisor must fill out this part.
+By signing below, I confirm that I am the soliciting agent, | am duly licensed to write this application in the jurisdiction where the transaction
+occurred and I have complied with all applicable provincial regulations including but not limited to the requirement of client knowledge and
+full representation responsibilities to Manulife Financial.
+Advisor
+Advisor's name and title
+Signature                                                          Date signed
+Advisor's signature, on behalf of the Manufacturers Life Insurance Company (Manulife)           (dd/mmm/yyyy)
+REDACTEDQuote ID: Q0230387                           21                      III Manulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Group Benefits
+Premium Pre-Authorized Debit (PAD)
+For pre-authorized debit payment of premiums for Group insured and/or Administrative Services Only (ASO) financial agreements as
+calculated by Manulife.
+1 Plan sponsor information
+One PAD form is required    Plan sponsor (the "Payor")
+when PAD is to be drawn
+from one bank account for    REDACTED
+all divisions.             Plan sponsor/Payor's address (number, street, suite) City or town       Province Postal code
+A separate PAD form is                                                       BC     V7Y 1B3
+required for each division,
+when PAD is to be drawn from Name of person to be contacted              Email address of person to be contacted
+different bank accounts.
+Group Policy number
+All billing divisions
+List specific billing division(s)
+2 Payor's banking information
+*Attach a blank cheque      New PAD Business agreement*
+marked "VOID" and complete
+the banking details below.    PAD pull date
+AlphaPlus and Signature
+PAD pull date will default to the 10th of each month. No other date options are available for these products.
+ASO Billed in Arrears Benefits
+PAD pull date will default to the 15th of each month. No other date options are available.
+Supplemental Benefits
+PAD pull date will default to the 15th of each month. No other date options are available.
+Name of financial institution
+Address
+Transit number             Bank number              Account number
+REDACTEDQuote ID: Q0230387                           22                      III Manulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+3 Acknowledgment
+The payor acknowledges that this Authorization is provided for the benefit of the payee, The
+Manufacturers Life Insurance Company ("Manulife"), and the Processing Institution and is provided in
+consideration of the Processing Institution agreeing to process debits against the Payor's account set
+out above (the "Account") in accordance with the rules of the Canadian Payments Association.
+1. The Payor acknowledges that provision and delivery of this Authorization to Manulife
+constitutes delivery by the Payor to the Processing Institution.
+2. The Payor certifies that the above banking information is accurate and complete. A specimen
+cheque marked "void" has been attached to this Authorization. The Payor agrees to inform
+Manulife in writing of any change in the Account information 10 days prior to the next due date
+of the PAD. New PAD Agreements received at Manulife 10 days prior to your next bill run will
+become effective on the next Group Benefits Billing Statement.
+3. The Payor warrants and guarantees that all persons whose signatures are required to sign on
+this Account have signed this Authorization and that all persons signing this Authorization are
+authorized signing officers empowered to enter into this agreement.
+4. The Payor hereby authorizes Manulife to issue PADs drawn on this Account with the Processing
+Institution on a monthly basis on or after the 10th of each month, or the 20th if selected for the
+following purposes:
+Payment of premiums for Group Insurance as calculated by Manulife.
+The Payor authorizes the Processing Institution to deal with these withdrawals as if they were
+signed by the Payor.
+5. The Payor and Manulife agree that the amount of the PAD authorized by this Authorization may
+vary from month to month, according to the amount due on the most recent Billing Statement, as
+calculated by Manulife in its discretion according to policy administration information supplied by
+the Payor. Any payments or adjustments processed after the date prepared on the most recent
+Billing Statement will be reflected on the next Billing Statement.
+6. The Payor acknowledges that the Processing Institution is not required to verify that a PAD
+has been issued in accordance with this Authorization including, but not limited to, the amount;
+nor is the
+Processing Institution required to verify that any purpose of payment for which the PAD was
+issued has been fulfilled by Manulife.
+7. This Authorization may be revoked by the Payor upon 10 days' written notice. If PAD is a
+mandatory payment method for your Group Contract termination of the PAD will result in
+termination of the Contract.
+The Payor may obtain a sample cancellation form, or further information on their right to
+cancel a PAD Agreement, at their financial institution or by visiting www.cdnpay.ca.
+8. The Payor has certain recourse rights if any debit does not comply with this agreement. For
+example, the Payor has the right to receive reimbursement for any debit that is not authorized or
+isnot consistent with this PAD agreement. To obtain more information on recourse rights, the
+Payor may contact their financial institution or visit www.cdnpay.ca.
+9. The Payor consents to the disclosure of any personal information contained in this
+Authorization to Manulife's bank, but only as far as any such disclosure is directly related to
+and necessary for the proper application and processing of the Pre-Authorized Debit.
+10. The Payor acknowledges receipt of a copy of this Authorization, and understanding,
+acceptance and participation in a PAD plan.
+4 Signature
+Signed at                                      this day of (dd/mmm/yyyy)
+Payor                             Per (signature)
+Name                             Title
+REDACTEDQuote ID: Q0230387                           23                      III Manulife
+E. & O.E.                                                         www.manulife.ca/groupbenefits
+Health Service Navigator , Employee & Family Assistance , Group CI, Emergency Travel Assistance, Health Care
+Spending Account, Personal Benefits, Cost Plus, Flexcare®, FollowMe®, R FutureStep™, Provincial Plan Replacement,
+and Group Benefits products are offered through Manulife (The Manufacturers Life Insurance Company).
+Emergency Travel Assistance is administered by Allianz Global Assistance and offered through Manulife (The
+Manufacturers Life Insurance Company). ClearSource® is owned by ClearPoint®, insured by Aetna and administered
+by Digital Insurance Inc. ClearSource®. Information on ClearSource® is available through Manulife (The
+Manufacturers Life Insurance Company).
+ClearSource® is not available to cover Canadian residents. Health Service Navigator, Employee & Family
+Assistance, Flexcare, FollowMe, FutureStep, Manulife, the Block Design, the Four Cubes Design, and Strong Reliable
+Trustworthy Forward-thinking are trademarks of The Manufacturers Life Insurance Company and are used by it,
+and by its affiliates under license. © 2018 The Manufacturers Life Insurance Company. All rights reserved.
+REDACTEDQuote ID: Q0230387                                              III Manulife
+E. & O.E.                                                    www.manulife.ca/groupbenefits
+
+
+Response Schema:
+{"lifeInsuranceADAD":{"show":false,"coverageLI":"","ageReduction":"","terminationAgeLife":"","terminationAgeADAD":""},"dependentLife":{"show":false,"spouse":"","child":""},"shortTermDisability":{"show":false,"elimination":""},"longTermDisability":{"show":false,"coverageLTD":"","eliminationPeriod":"","benefitPeriod":"","benefitMaximumLTD":"","definitionOfDisability":"","taxable":"","quoteToNEMOrMax":"","terminationAgeLTD":""},"extendedHealth":{"show":false,"annualDeductibleEHC":"","coInsuranceEHC":"","paramedicalMaximum":"","psychologistOrSpeechTherapist":"","visionCare":"","eyeExams":"","privateDutyNursingMaximum":"","semiPrivateHospital":"","hearingAids":"","outOfCountryTravel":"","terminationAgeEHC":""},"prescriptionDrugs":{"show":false,"drugDeductible":"","prescriptionDrugCoInsurance":"","prescriptionMaximum":"","prescriptionDrugType":"","prescriptionPayDirectDrugCard":"","reimbursement":""},"dental":{"show":false,"annualDeductibleDental":"","basicCoInsurance":"","majorCoInsurance":"","orthodonticCoInsurance":"","basicDentalMaximum":"","majorDentalMaximum":"","basicAndMajorDentalMaximum":"","orthodonticLifetimeMaximum":"","dentalRecall":"","terminationAgeDental":""},"criticalIllness":{"show":false,"amountCI":"","coverageCI":"","terminationAgeCI":""},"deviations":[],"primaryPremiums":{"lifeInsurance":{"volume":null,"rate":null,"premium":null},"accidentalDeathAndDismemberment":{"volume":null,"rate":null,"premium":null},"dependentLife":{"volume":null,"rate":null,"premium":null},"longTermDisability":{"volume":null,"rate":null,"premium":null},"extendedHealth":{"single":{"volume":null,"rate":null,"premium":null},"couple":{"volume":null,"rate":null,"premium":null},"family":{"volume":null,"rate":null,"premium":null}},"dentalCare":{"single":{"volume":null,"rate":null,"premium":null},"couple":{"volume":null,"rate":null,"premium":null},"family":{"volume":null,"rate":null,"premium":null}},"criticalIllness":{"volume":null,"rate":null,"premium":null},"employeeAssistance":{"volume":null,"rate":null,"premium":null},"totalMonthlyPremiums":null,"annualPremium":null}}

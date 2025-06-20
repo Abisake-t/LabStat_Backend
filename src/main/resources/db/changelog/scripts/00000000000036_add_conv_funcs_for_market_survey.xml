@@ -1,0 +1,2674 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="728671691900-07">
+        <sql splitStatements="false">
+            <![CDATA[
+            CREATE OR REPLACE FUNCTION fn_format_currency_with_symbol_java_style(
+                amount NUMERIC
+            )
+            RETURNS TEXT
+            LANGUAGE plpgsql
+            AS $$
+                BEGIN
+                    IF
+                amount IS NULL THEN
+                        RETURN '-';
+                END IF;
+
+                    IF
+                amount = 0 THEN
+                        RETURN '$0';
+                END IF;
+
+                RETURN '$' || to_char(round(amount, 2), 'FM999,999,990.00');
+                END;
+            $$;
+            ]]>
+        </sql>
+        <sql splitStatements="false">
+            <![CDATA[
+            CREATE OR REPLACE FUNCTION fn_format_percentage_java_style(
+                percentage NUMERIC
+            )
+            RETURNS TEXT
+            LANGUAGE plpgsql
+            AS $$
+                BEGIN
+                    IF
+                percentage IS NULL THEN
+                        RETURN '-';
+                END IF;
+
+                    IF
+                percentage = 0 THEN
+                        RETURN '0%';
+                END IF;
+
+                RETURN to_char(round(percentage, 2), 'FM999,999,990.00') || '%';
+                END;
+            $$;
+            ]]>
+        </sql>
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION fn_get_cutting_to_the_chase_report_data_v3(
+            plan_uuid_param TEXT,
+            number_of_employees_param INTEGER,
+            includes_param TEXT[],
+            excludes_param TEXT[]
+            )
+            RETURNS JSON
+            LANGUAGE plpgsql
+            AS $$
+            DECLARE
+            benefit_premiums_key TEXT := 'benefitPremiums';
+            rtq_name TEXT := 'RTQ';
+            quote_record RECORD;
+            benefit_premiums JSONB;
+            carriers_array JSONB := '[]'::jsonb;
+            sections_array JSONB := '[]'::jsonb;
+            section_obj JSONB;
+            benefits_array JSONB := '[]'::jsonb;
+            benefit_obj JSONB;
+            carrier_name TEXT;
+            benefit_map JSONB := '{}'::jsonb;
+
+            -- CuttingToTheChase specific variables for calculations
+            total_monthly_premium NUMERIC;
+            annual_premium NUMERIC;
+            first_carrier_annual NUMERIC := NULL;
+            difference_amount NUMERIC;
+            difference_percentage NUMERIC;
+            carrier_order INT := 0;
+
+            -- New rankings array to store rank as strings
+            rankings_array JSONB := '[]'::jsonb;
+            BEGIN
+            -- Get all quotes for the plan and calculate totals
+            FOR quote_record IN
+            SELECT ecq.formatted_quote_details,
+            c.description AS carrier_description
+            FROM plan p
+            JOIN quote q ON q.plan_id = p.plan_id
+            JOIN carrier c ON c.carrier_id = q.carrier_id
+            JOIN employee_class_quote ecq ON q.quote_id = ecq.quote_id
+            JOIN employee_class ec ON ecq.employee_class_id = ec.employee_class_id
+            WHERE p.plan_uuid = plan_uuid_param::uuid
+            AND ec.name = rtq_name
+            AND ecq.formatted_quote_details IS NOT NULL
+            AND ecq.formatted_quote_details != '{}'::jsonb
+            ORDER BY c.description -- consistent ordering for difference calculations
+            LOOP
+            carrier_name := quote_record.carrier_description;
+            carrier_order := carrier_order + 1;
+
+            -- Append current rank as string to rankings array
+            rankings_array := rankings_array || to_jsonb(carrier_order::TEXT);
+
+            -- Add carrier to carriers array if not already present
+            IF NOT carriers_array ? carrier_name THEN
+            carriers_array := carriers_array || jsonb_build_array(carrier_name);
+            END IF;
+
+            -- Extract benefit premiums from formatted_quote_details
+            benefit_premiums := quote_record.formatted_quote_details -> benefit_premiums_key;
+
+            -- Process benefit premiums if found
+            IF benefit_premiums IS NOT NULL AND jsonb_typeof(benefit_premiums) = 'object' THEN
+            -- Extract totalMonthlyPremiums directly from benefitPremiums
+            total_monthly_premium := COALESCE((benefit_premiums ->> 'totalMonthlyPremiums')::NUMERIC, 0);
+
+            -- Calculate annual premium
+            annual_premium := total_monthly_premium * 12;
+
+            -- Set first carrier annual for difference calculations
+            IF first_carrier_annual IS NULL THEN
+            first_carrier_annual := annual_premium;
+            END IF;
+
+            -- Calculate differences
+            difference_amount := annual_premium - first_carrier_annual;
+            IF first_carrier_annual != 0 THEN
+            difference_percentage := (difference_amount / first_carrier_annual) * 100;
+            ELSE
+            difference_percentage := 0;
+            END IF;
+
+            -- Add totalMonthlyPremiums benefit (always include for CuttingToTheChase)
+            IF NOT benefit_map ? 'calculations.totalMonthlyPremiums' THEN
+            benefit_map := benefit_map || jsonb_build_object(
+            'calculations.totalMonthlyPremiums',
+            jsonb_build_object(
+            'name', 'Total Monthly Premiums',
+            'key', 'totalMonthlyPremiums',
+            'section', 'calculations',
+            'values', '{}'::jsonb
+            )
+            );
+            END IF;
+            benefit_map := jsonb_set(
+            benefit_map,
+            ARRAY['calculations.totalMonthlyPremiums', 'values', carrier_name],
+            to_jsonb(fn_format_currency_with_symbol_java_style(total_monthly_premium))
+            );
+
+            -- Add differencePercentage benefit (always include for CuttingToTheChase)
+            IF carrier_order > 1 THEN
+            IF NOT benefit_map ? 'calculations.differencePercentage' THEN
+            benefit_map := benefit_map || jsonb_build_object(
+            'calculations.differencePercentage',
+            jsonb_build_object(
+            'name', 'Percentage Different From #1',
+            'key', 'differencePercentage',
+            'section', 'calculations',
+            'values', '{}'::jsonb
+            )
+            );
+            END IF;
+            benefit_map := jsonb_set(
+            benefit_map,
+            ARRAY['calculations.differencePercentage', 'values', carrier_name],
+            to_jsonb(fn_format_percentage_java_style(difference_percentage))
+            );
+            ELSE
+            -- For first carrier, set empty value "-" for difference field
+            IF NOT benefit_map ? 'calculations.differencePercentage' THEN
+            benefit_map := benefit_map || jsonb_build_object(
+            'calculations.differencePercentage',
+            jsonb_build_object(
+            'name', 'Percentage Different From #1',
+            'key', 'differencePercentage',
+            'section', 'calculations',
+            'values', '{}'::jsonb
+            )
+            );
+            END IF;
+            benefit_map := jsonb_set(
+            benefit_map,
+            ARRAY['calculations.differencePercentage', 'values', carrier_name],
+            to_jsonb('-'::text)
+            );
+            END IF;
+            END IF;
+            END LOOP;
+
+            -- Build benefits array from benefit_map (only totalMonthlyPremiums and differencePercentage)
+            IF benefit_map ? 'calculations.totalMonthlyPremiums' THEN
+            benefit_obj := benefit_map -> 'calculations.totalMonthlyPremiums';
+            benefits_array := benefits_array || jsonb_build_array(benefit_obj);
+            END IF;
+
+            IF benefit_map ? 'calculations.differencePercentage' THEN
+            benefit_obj := benefit_map -> 'calculations.differencePercentage';
+            benefits_array := benefits_array || jsonb_build_array(benefit_obj);
+            END IF;
+
+            -- Only create the "Totals" section if we have benefits
+            IF jsonb_array_length(benefits_array) > 0 THEN
+            section_obj := jsonb_build_object(
+            'name', 'Totals',
+            'id', 'calculations',
+            'benefits', benefits_array
+            );
+            sections_array := sections_array || jsonb_build_array(section_obj);
+            END IF;
+
+            -- Return the results in the new format including rankings
+            RETURN jsonb_build_object(
+            'carriers', carriers_array,
+            'sections', sections_array,
+            'rankings', rankings_array
+            )::text;
+            END;
+            $$;
+        </sql>
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION fn_get_other_consideration_v2(
+            target_plan_uuid UUID
+            )
+            RETURNS JSON
+            LANGUAGE plpgsql
+            AS $$
+            DECLARE
+            v_plan_id INTEGER;
+            v_employee_class_id INTEGER;
+            quote_record RECORD;
+            quote_json JSONB;
+            carrier_name TEXT;
+            carrier_list TEXT[] := '{}';
+            benefit_keys TEXT[] := ARRAY[
+            'insuredBenefitsRateGuarantee',
+            'eHCAndDentalRateGuarantee',
+            'renewalRateCap',
+            'renewalModel'
+            ];
+            benefit_names TEXT[] := ARRAY[
+            'Insured Benefits',
+            'EHC + Dental',
+            'Renewal Rate Cap',
+            'Renewal Model'
+            ];
+            benefit_index INT;
+            benefit_key TEXT;
+            benefit_name TEXT;
+            benefit_value TEXT;
+            benefit_value_map JSONB := '{}';
+            rate_guarantees JSONB;
+            values_json JSONB;
+            section_benefits JSONB := '[]'::JSONB;
+            section_json JSONB;
+            BEGIN
+            -- Get plan_id
+            SELECT p.plan_id INTO v_plan_id
+            FROM plan p
+            WHERE p.plan_uuid = target_plan_uuid
+            ORDER BY p.plan_id ASC
+            LIMIT 1;
+
+            IF v_plan_id IS NULL THEN
+            RETURN jsonb_build_object(
+            'RatingFactorsAndGuarantees', jsonb_build_object(
+            'carriers', carrier_list,
+            'sections', '[]'::JSONB
+            )
+            );
+            END IF;
+
+            -- Get first RTQ employee_class_id
+            SELECT employee_class_id INTO v_employee_class_id
+            FROM employee_class
+            WHERE plan_id = v_plan_id AND rtq_set_flag = TRUE
+            ORDER BY employee_class_id ASC
+            LIMIT 1;
+
+            IF v_employee_class_id IS NULL THEN
+            RETURN jsonb_build_object(
+            'RatingFactorsAndGuarantees', jsonb_build_object(
+            'carriers', carrier_list,
+            'sections', '[]'::JSONB
+            )
+            );
+            END IF;
+
+            FOR quote_record IN
+            SELECT * FROM employee_class_quote
+            WHERE employee_class_id = v_employee_class_id
+            ORDER BY employee_class_quote_id ASC
+            LOOP
+            quote_json := quote_record.formatted_quote_details::jsonb;
+
+            -- Get carrier name
+            SELECT c.description INTO carrier_name
+            FROM quote q
+            JOIN carrier c ON q.carrier_id = c.carrier_id
+            WHERE q.quote_id = quote_record.quote_id;
+
+            IF NOT carrier_name = ANY(carrier_list) THEN
+            carrier_list := array_append(carrier_list, carrier_name);
+            END IF;
+
+            rate_guarantees := quote_json #> '{benefitPremiums,rateGuarantees}';
+
+            -- Loop through benefit keys and assign values per carrier
+            FOR benefit_index IN 1 .. array_length(benefit_keys, 1)
+            LOOP
+            benefit_key := benefit_keys[benefit_index];
+            benefit_name := benefit_names[benefit_index];
+            benefit_value := COALESCE(rate_guarantees ->> benefit_key, '-');
+
+            -- Merge value for current carrier into the JSON map
+            IF benefit_value_map ? benefit_key THEN
+            benefit_value_map := jsonb_set(
+            benefit_value_map,
+            ARRAY[benefit_key, carrier_name],
+            to_jsonb(benefit_value),
+            true
+            );
+            ELSE
+            benefit_value_map := jsonb_set(
+            benefit_value_map,
+            ARRAY[benefit_key],
+            jsonb_build_object(carrier_name, benefit_value),
+            true
+            );
+            END IF;
+            END LOOP;
+            END LOOP;
+
+            -- Build benefits array
+            FOR benefit_index IN 1 .. array_length(benefit_keys, 1)
+            LOOP
+            benefit_key := benefit_keys[benefit_index];
+            benefit_name := benefit_names[benefit_index];
+            values_json := benefit_value_map -> benefit_key;
+
+            section_benefits := section_benefits || jsonb_build_object(
+            'key', benefit_key,
+            'name', benefit_name,
+            'values', values_json
+            );
+            END LOOP;
+
+            -- Final section structure
+            section_json := jsonb_build_object(
+            'key', 'rateGuarantees',
+            'name', 'Rate Guarantees',
+            'benefits', section_benefits
+            );
+
+            RETURN jsonb_build_object(
+            'RatingFactorsAndGuarantees', jsonb_build_object(
+            'carriers', carrier_list,
+            'sections', jsonb_build_array(section_json)
+            )
+            );
+            END;
+            $$;
+        </sql>
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION fn_get_plan_design_report_data_v3(
+            plan_uuid_param TEXT,
+            number_of_employees_param INTEGER,
+            includes_param TEXT[],
+            excludes_param TEXT[]
+            )
+            RETURNS JSON
+            LANGUAGE plpgsql
+            AS $$
+            DECLARE
+            plan_details_key TEXT := 'planDetails';
+            rtq_name TEXT := 'RTQ';
+            quote_record RECORD;
+            plan_details JSONB;
+            fields JSONB;
+            field_item JSONB;
+            carriers_array JSONB := '[]'::jsonb;
+            sections_array JSONB := '[]'::jsonb;
+            section_obj JSONB;
+            benefits_array JSONB;
+            benefit_obj JSONB;
+            carrier_name TEXT;
+            group_name TEXT;
+            group_display_name TEXT;
+            benefit_name TEXT;
+            benefit_key TEXT;
+            benefit_values JSONB := '{}'::jsonb;
+            field_details JSONB;
+            field_detail JSONB;
+            carrier_value TEXT;
+            section_map JSONB := '{}'::jsonb;
+            section_names TEXT[];
+            section_name TEXT;
+            section_id TEXT;
+            section_display_name TEXT;
+            benefit_map JSONB := '{}'::jsonb;
+            benefit_keys TEXT[];
+            benefit_key_item TEXT;
+            section_order_record RECORD;
+            benefit_order_record RECORD;
+            BEGIN
+            FOR quote_record IN
+            SELECT ecq.formatted_quote_details,
+            c.description as carrier_description
+            FROM plan p
+            JOIN quote q ON q.plan_id = p.plan_id
+            JOIN carrier c ON c.carrier_id = q.carrier_id
+            JOIN employee_class_quote ecq ON q.quote_id = ecq.quote_id
+            JOIN employee_class ec ON ecq.employee_class_id = ec.employee_class_id
+            WHERE p.plan_uuid = plan_uuid_param::uuid
+            AND ec.name = 'RTQ'
+            AND ecq.formatted_quote_details IS NOT NULL
+            AND ecq.formatted_quote_details != '{}'::jsonb
+            LOOP
+            carrier_name := quote_record.carrier_description;
+
+            IF NOT carriers_array ? carrier_name THEN
+            carriers_array := carriers_array || jsonb_build_array(carrier_name);
+            END IF;
+
+            plan_details := quote_record.formatted_quote_details -> plan_details_key;
+
+            IF plan_details IS NOT NULL AND jsonb_typeof(plan_details) = 'object' THEN
+            fields := plan_details -> 'fields';
+            IF fields IS NOT NULL AND jsonb_typeof(fields) = 'array' THEN
+            FOR field_item IN SELECT jsonb_array_elements(fields)
+            LOOP
+            group_name := field_item ->> 'groupName';
+            IF group_name IS NULL THEN
+            group_name := field_item ->> 'name';
+            END IF;
+
+            SELECT friendly INTO group_display_name
+            FROM ui_field
+            WHERE name = group_name
+            LIMIT 1;
+            IF group_display_name IS NULL THEN
+            group_display_name := COALESCE(field_item ->> 'friendly', group_name);
+            END IF;
+
+            IF (includes_param IS NULL OR group_name = ANY(includes_param))
+            AND (excludes_param IS NULL OR NOT (group_name = ANY(excludes_param))) THEN
+
+            section_map := section_map || jsonb_build_object(group_name, group_display_name);
+
+            field_details := field_item -> 'fields';
+            IF field_details IS NOT NULL AND jsonb_typeof(field_details) = 'array' THEN
+            FOR field_detail IN SELECT jsonb_array_elements(field_details)
+            LOOP
+            benefit_name := field_detail ->> 'friendly';
+            benefit_key := field_detail ->> 'name';
+            carrier_value := field_detail ->> 'value';
+
+            IF carrier_value IS NULL OR trim(carrier_value) = '' THEN
+            carrier_value := '-';
+            END IF;
+
+            benefit_key_item := group_name || '.' || benefit_key;
+
+            IF benefit_name IS NULL THEN
+            SELECT friendly INTO benefit_name
+            FROM ui_field
+            WHERE name = benefit_key
+            LIMIT 1;
+            IF benefit_name IS NULL THEN
+            benefit_name := benefit_key;
+            END IF;
+            END IF;
+
+            IF NOT benefit_map ? benefit_key_item THEN
+            benefit_map := benefit_map || jsonb_build_object(
+            benefit_key_item,
+            jsonb_build_object(
+            'name', benefit_name,
+            'key', benefit_key,
+            'section', group_name,
+            'values', '{}'::jsonb
+            )
+            );
+            END IF;
+
+            benefit_map := jsonb_set(
+            benefit_map,
+            ARRAY[benefit_key_item, 'values', carrier_name],
+            to_jsonb(carrier_value)
+            );
+            END LOOP;
+            END IF;
+            END IF;
+            END LOOP;
+            ELSE
+            -- Fallback to simple key-value object
+            DECLARE
+            benefit_data JSONB;
+            field_key TEXT;
+            show_value TEXT;
+            BEGIN
+            FOR benefit_key IN SELECT jsonb_object_keys(plan_details)
+            LOOP
+            IF (includes_param IS NULL OR benefit_key = ANY(includes_param))
+            AND (excludes_param IS NULL OR NOT (benefit_key = ANY(excludes_param))) THEN
+
+            benefit_data := plan_details -> benefit_key;
+
+            IF benefit_data IS NULL OR jsonb_typeof(benefit_data) != 'object' THEN
+            CONTINUE;
+            END IF;
+
+            show_value := benefit_data ->> 'show';
+            IF show_value IS NOT NULL AND show_value::boolean = false THEN
+            CONTINUE;
+            END IF;
+
+            SELECT friendly INTO section_display_name
+            FROM ui_field
+            WHERE name = benefit_key
+            LIMIT 1;
+
+            IF section_display_name IS NULL THEN
+            section_display_name := benefit_key;
+            END IF;
+
+            section_map := section_map || jsonb_build_object(benefit_key, section_display_name);
+
+            FOR field_key IN SELECT jsonb_object_keys(benefit_data)
+            LOOP
+            IF field_key = 'show' THEN
+            CONTINUE;
+            END IF;
+
+            carrier_value := benefit_data ->> field_key;
+            IF carrier_value IS NULL OR trim(carrier_value) = '' THEN
+            carrier_value := '-';
+            END IF;
+
+            benefit_key_item := benefit_key || '.' || field_key;
+
+            SELECT friendly INTO benefit_name
+            FROM ui_field
+            WHERE name = field_key
+            LIMIT 1;
+
+            IF benefit_name IS NULL THEN
+            benefit_name := field_key;
+            END IF;
+
+            IF NOT benefit_map ? benefit_key_item THEN
+            benefit_map := benefit_map || jsonb_build_object(
+            benefit_key_item,
+            jsonb_build_object(
+            'name', benefit_name,
+            'key', field_key,
+            'section', benefit_key,
+            'values', '{}'::jsonb
+            )
+            );
+            END IF;
+
+            benefit_map := jsonb_set(
+            benefit_map,
+            ARRAY[benefit_key_item, 'values', carrier_name],
+            to_jsonb(carrier_value)
+            );
+            END LOOP;
+            END IF;
+            END LOOP;
+            END;
+            END IF;
+            END IF;
+            END LOOP;
+
+            -- Order sections by display_order from ui_field table
+            FOR section_order_record IN
+            SELECT
+            key as section_name,
+            COALESCE(uf.display_order, 999999) as sort_order
+            FROM jsonb_each_text(section_map)
+            LEFT JOIN ui_field uf ON uf.name = key
+            ORDER BY sort_order ASC, key ASC
+            LOOP
+            section_name := section_order_record.section_name;
+            section_id := lower(replace(section_name, ' ', ''));
+            section_display_name := COALESCE(section_map ->> section_name, section_name);
+            benefits_array := '[]'::jsonb;
+
+            -- Order benefits within each section by display_order
+            FOR benefit_order_record IN
+            SELECT
+            key as benefit_key_item,
+            value as benefit_obj,
+            COALESCE(uf.display_order, 999999) as sort_order
+            FROM jsonb_each(benefit_map)
+            LEFT JOIN ui_field uf ON uf.name = (value ->> 'key')
+            WHERE (value ->> 'section') = section_name
+            ORDER BY sort_order ASC, (value ->> 'key') ASC
+            LOOP
+            benefit_obj := benefit_order_record.benefit_obj;
+            benefits_array := benefits_array || jsonb_build_array(benefit_obj);
+            END LOOP;
+
+            section_obj := jsonb_build_object(
+            'name', section_display_name,
+            'id', section_id,
+            'benefits', benefits_array
+            );
+
+            sections_array := sections_array || jsonb_build_array(section_obj);
+            END LOOP;
+
+            RETURN jsonb_build_object(
+            'carriers', carriers_array,
+            'sections', sections_array
+            )::text;
+            END;
+            $$;
+        </sql>
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION fn_get_rate_sheet_report_data_v3(
+            target_uuid_param TEXT,
+            number_of_employees_param INTEGER,
+            includes_param TEXT[],
+            excludes_param TEXT[]
+            )
+            RETURNS JSON
+            LANGUAGE plpgsql
+            AS $$
+            DECLARE
+            v_plan_id INT;
+            v_employee_class_id INT;
+            quote_record RECORD;
+            carrier_name TEXT;
+            quote_json JSONB;
+            benefit_premiums JSONB;
+            carrier_list TEXT[] := ARRAY[]::TEXT[];
+            sections_array JSONB := '[]'::jsonb;
+            key_name TEXT;
+            val JSONB;
+            subkey_name TEXT;
+            subval JSONB;
+            benefit_values JSONB;
+            section_obj JSONB;
+
+            -- New variables for calculations
+            calculations_array JSONB := '[]'::jsonb;
+            calc_obj JSONB;
+            monthly_premiums_map JSONB := '{}'::jsonb;
+            annual_premiums_map JSONB := '{}'::jsonb;
+            first_annual_premium NUMERIC;
+            carrier_order TEXT[] := ARRAY[]::TEXT[];
+
+            -- Variables for friendly names and ordering
+            friendly_name TEXT;
+            sub_friendly_name TEXT;
+            section_display_name TEXT;
+            temp_sections_array JSONB := '[]'::jsonb;
+            ordered_section RECORD;
+            BEGIN
+            -- Convert plan_uuid text to plan_id
+            SELECT p.plan_id INTO v_plan_id
+            FROM plan p
+            WHERE p.plan_uuid = target_uuid_param::uuid
+            ORDER BY p.plan_id ASC
+            LIMIT 1;
+
+            IF v_plan_id IS NULL THEN
+            RETURN jsonb_build_object('carriers', ARRAY[]::TEXT[], 'sections', '[]'::JSONB, 'calculations', '[]'::JSONB);
+            END IF;
+
+            -- Get first employee_class_id with rtq_set_flag TRUE
+            SELECT employee_class_id INTO v_employee_class_id
+            FROM employee_class
+            WHERE plan_id = v_plan_id AND rtq_set_flag = TRUE
+            ORDER BY employee_class_id ASC
+            LIMIT 1;
+
+            IF v_employee_class_id IS NULL THEN
+            RETURN jsonb_build_object('carriers', ARRAY[]::TEXT[], 'sections', '[]'::JSONB, 'calculations', '[]'::JSONB);
+            END IF;
+
+            -- Loop through quotes for this employee class
+            FOR quote_record IN
+            SELECT * FROM employee_class_quote
+            WHERE employee_class_id = v_employee_class_id
+            ORDER BY employee_class_quote_id ASC
+            LOOP
+            quote_json := quote_record.formatted_quote_details::jsonb;
+            benefit_premiums := quote_json -> 'benefitPremiums';
+
+            -- Get carrier name for the quote
+            SELECT c.description INTO carrier_name
+            FROM quote q
+            JOIN carrier c ON q.carrier_id = c.carrier_id
+            WHERE q.quote_id = quote_record.quote_id;
+
+            -- Add to carrier list if not present
+            IF NOT carrier_name = ANY(carrier_list) THEN
+            carrier_list := array_append(carrier_list, carrier_name);
+            carrier_order := array_append(carrier_order, carrier_name);
+            END IF;
+
+            -- Capture monthly and annual premium values for calculations
+            monthly_premiums_map := jsonb_set(
+            monthly_premiums_map,
+            ARRAY[carrier_name],
+            to_jsonb(COALESCE((benefit_premiums ->> 'totalMonthlyPremiums')::NUMERIC, 0))
+            );
+            annual_premiums_map := jsonb_set(
+            annual_premiums_map,
+            ARRAY[carrier_name],
+            to_jsonb(COALESCE((benefit_premiums ->> 'annualPremium')::NUMERIC, 0))
+            );
+
+            -- Loop over benefit premiums keys and values with aliasing to avoid ambiguity
+            FOR key_name, val IN
+            SELECT j.k1, j.v1
+            FROM jsonb_each(benefit_premiums) AS j(k1, v1)
+            LOOP
+            -- Include/exclude filtering
+            IF (array_length(includes_param, 1) IS NULL OR key_name = ANY(includes_param))
+            AND (array_length(excludes_param, 1) IS NULL OR NOT key_name = ANY(excludes_param))
+            THEN
+            -- Get friendly name for the main key
+            SELECT friendly INTO friendly_name
+            FROM ui_field
+            WHERE name = key_name
+            LIMIT 1;
+
+            IF friendly_name IS NULL OR trim(friendly_name) = '' THEN
+            friendly_name := initcap(replace(key_name, '_', ' '));
+            END IF;
+
+            -- Check for nested keys like single, couple, family
+            IF jsonb_typeof(val) = 'object' AND (val ? 'single' OR val ? 'couple' OR val ? 'family') THEN
+            FOR subkey_name, subval IN
+            SELECT j.k2, j.v2
+            FROM jsonb_each(val) AS j(k2, v2)
+            LOOP
+            -- Get friendly name for subkey
+            SELECT friendly INTO sub_friendly_name
+            FROM ui_field
+            WHERE name = subkey_name
+            LIMIT 1;
+
+            IF sub_friendly_name IS NULL OR trim(sub_friendly_name) = '' THEN
+            sub_friendly_name := initcap(subkey_name);
+            END IF;
+
+            -- Special case: append friendly names for dental and extended health
+            IF key_name IN ('dental', 'extended_health') THEN
+            section_display_name := friendly_name || ' ' || sub_friendly_name;
+            ELSE
+            section_display_name := friendly_name || ' ' || sub_friendly_name;
+            END IF;
+
+            section_obj := (
+            SELECT elem FROM jsonb_array_elements(sections_array) elem
+            WHERE elem->>'id' = key_name || '_' || subkey_name
+            LIMIT 1
+            );
+
+            IF section_obj IS NOT NULL THEN
+            benefit_values := section_obj->'values';
+            ELSE
+            benefit_values := '{}'::jsonb;
+            END IF;
+
+            benefit_values := benefit_values || jsonb_build_object(
+            carrier_name,
+            jsonb_build_object(
+            'rate', COALESCE(subval->'rate', to_jsonb('-'::TEXT)),
+            'volume', COALESCE(subval->'volume', to_jsonb('-'::TEXT)),
+            'premium', COALESCE(subval->'premium', to_jsonb('-'::TEXT))
+            )
+            );
+
+            section_obj := jsonb_build_object(
+            'id', key_name || '_' || subkey_name,
+            'name', section_display_name,
+            'values', benefit_values,
+            'sort_key', key_name || '_' || subkey_name
+            );
+
+            -- Remove old section if exists
+            sections_array := (
+            SELECT COALESCE(jsonb_agg(elem), '[]'::jsonb)
+            FROM jsonb_array_elements(sections_array) elem
+            WHERE elem->>'id' != key_name || '_' || subkey_name
+            );
+
+            -- Append updated section
+            sections_array := sections_array || section_obj;
+            END LOOP;
+            ELSE
+            -- No nested keys, process as single section
+            section_obj := (
+            SELECT elem FROM jsonb_array_elements(sections_array) elem
+            WHERE elem->>'id' = key_name
+            LIMIT 1
+            );
+
+            IF section_obj IS NOT NULL THEN
+            benefit_values := section_obj->'values';
+            ELSE
+            benefit_values := '{}'::jsonb;
+            END IF;
+
+            benefit_values := benefit_values || jsonb_build_object(
+            carrier_name,
+            jsonb_build_object(
+            'rate', COALESCE(val->'rate', to_jsonb('-'::TEXT)),
+            'volume', COALESCE(val->'volume', to_jsonb('-'::TEXT)),
+            'premium', COALESCE(val->'premium', to_jsonb('-'::TEXT))
+            )
+            );
+
+            section_obj := jsonb_build_object(
+            'id', key_name,
+            'name', friendly_name,
+            'values', benefit_values,
+            'sort_key', key_name
+            );
+
+            -- Remove old section if exists
+            sections_array := (
+            SELECT COALESCE(jsonb_agg(elem), '[]'::jsonb)
+            FROM jsonb_array_elements(sections_array) elem
+            WHERE elem->>'id' != key_name
+            );
+
+            -- Append updated section
+            sections_array := sections_array || section_obj;
+            END IF;
+            END IF;
+            END LOOP;
+            END LOOP;
+
+            -- Order sections by display_order from ui_field table
+            temp_sections_array := '[]'::jsonb;
+            FOR ordered_section IN
+            SELECT
+            elem as section_data,
+            COALESCE(uf.display_order, 999999) as sort_order,
+            elem->>'sort_key' as section_key
+            FROM jsonb_array_elements(sections_array) elem
+            LEFT JOIN ui_field uf ON uf.name = CASE
+            WHEN elem->>'sort_key' LIKE '%_%' THEN
+            split_part(elem->>'sort_key', '_', 1)
+            ELSE
+            elem->>'sort_key'
+            END
+            ORDER BY sort_order ASC, section_key ASC
+            LOOP
+            -- Remove sort_key from final output
+            section_obj := ordered_section.section_data - 'sort_key';
+            temp_sections_array := temp_sections_array || section_obj;
+            END LOOP;
+
+            sections_array := temp_sections_array;
+
+            -- Prepare calculations array with differences and percentages
+            IF array_length(carrier_order, 1) > 0 THEN
+            first_annual_premium := COALESCE((annual_premiums_map ->> carrier_order[1])::NUMERIC, 0);
+
+            FOREACH carrier_name IN ARRAY carrier_order LOOP
+            calc_obj := jsonb_build_object(
+            'carrier', carrier_name,
+            'totalMonthlyPremiums', COALESCE((monthly_premiums_map ->> carrier_name)::NUMERIC, 0),
+            'annualPremium', COALESCE((annual_premiums_map ->> carrier_name)::NUMERIC, 0),
+            '$ Difference From #1',
+            CASE
+            WHEN carrier_name = carrier_order[1] THEN '-'::TEXT
+            WHEN COALESCE((annual_premiums_map ->> carrier_name)::NUMERIC, 0) = 0 THEN '-'::TEXT
+            ELSE to_char(first_annual_premium - COALESCE((annual_premiums_map ->> carrier_name)::NUMERIC, 0), 'FM999999990.00')
+            END,
+            'Percentage Different From #1',
+            CASE
+            WHEN carrier_name = carrier_order[1] THEN '-'::TEXT
+            WHEN COALESCE((annual_premiums_map ->> carrier_name)::NUMERIC, 0) = 0 OR first_annual_premium = 0 THEN '-'::TEXT
+            ELSE to_char(((COALESCE((annual_premiums_map ->> carrier_name)::NUMERIC, 0) - first_annual_premium) / NULLIF(first_annual_premium, 0)) * 100, 'FM999990.00') || '%'
+            END
+            );
+
+            calculations_array := calculations_array || calc_obj;
+            END LOOP;
+            END IF;
+
+            -- Final return object with carriers, sections, and calculations
+            RETURN jsonb_build_object(
+            'carriers', carrier_list,
+            'sections', sections_array,
+            'calculations', calculations_array
+            );
+            END;
+            $$;
+        </sql>
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION fn_get_rates_per_ee_report_data_v3(
+            plan_uuid_param TEXT,
+            number_of_employees_param INTEGER,
+            includes_param TEXT[],
+            excludes_param TEXT[]
+            )
+            RETURNS JSONB
+            LANGUAGE plpgsql
+            AS $$
+            DECLARE
+            benefit_premiums_key TEXT := 'benefitPremiums';
+            rtq_name TEXT := 'RTQ';
+            quote_record RECORD;
+            benefit_premiums JSONB;
+            fields JSONB;
+            field_item JSONB;
+            carriers_array JSONB := '[]'::jsonb;
+            sections_array JSONB := '[]'::jsonb;
+            carrier_name TEXT;
+            group_name TEXT;
+            rate_types TEXT[] := ARRAY['single', 'couple', 'family'];
+            rate_display TEXT[] := ARRAY['Single', 'Couple', 'Family'];
+            type_rate_map JSONB := '{}'::jsonb;
+            shared_amount NUMERIC := 0;
+            total_premium NUMERIC;
+            formatted_premium TEXT;
+            benefit_obj JSONB;
+            section_obj JSONB;
+            benefits_array JSONB := '[]'::jsonb;
+            i INT;
+            rate_type TEXT;
+            rate_name TEXT;
+            benefit_map JSONB := '{}'::jsonb;
+            benefit_key_item TEXT;
+            BEGIN
+            FOR quote_record IN
+            SELECT ecq.formatted_quote_details,
+            c.description AS carrier_description
+            FROM plan p
+            JOIN quote q ON q.plan_id = p.plan_id
+            JOIN carrier c ON c.carrier_id = q.carrier_id
+            JOIN employee_class_quote ecq ON q.quote_id = ecq.quote_id
+            JOIN employee_class ec ON ecq.employee_class_id = ec.employee_class_id
+            WHERE p.plan_uuid = plan_uuid_param::uuid
+            AND ec.name = 'RTQ'
+            AND ecq.formatted_quote_details IS NOT NULL
+            AND ecq.formatted_quote_details != '{}'::jsonb
+            LOOP
+            carrier_name := quote_record.carrier_description;
+
+            IF NOT carriers_array ? carrier_name THEN
+            carriers_array := carriers_array || jsonb_build_array(carrier_name);
+            END IF;
+
+            benefit_premiums := quote_record.formatted_quote_details -> benefit_premiums_key;
+
+            IF benefit_premiums IS NOT NULL AND jsonb_typeof(benefit_premiums) = 'object' THEN
+            type_rate_map := '{"single": 0, "couple": 0, "family": 0, "shared": 0}'::jsonb;
+
+            fields := benefit_premiums -> 'fields';
+            IF fields IS NOT NULL AND jsonb_typeof(fields) = 'array' THEN
+            FOR field_item IN SELECT jsonb_array_elements(fields)
+            LOOP
+            group_name := field_item ->> 'groupName';
+            IF group_name IS NULL THEN
+            group_name := field_item ->> 'name';
+            END IF;
+
+            IF (includes_param IS NULL OR group_name = ANY(includes_param))
+            AND (excludes_param IS NULL OR NOT (group_name = ANY(excludes_param))) THEN
+            type_rate_map := fn_update_type_rate_map_v2(field_item, type_rate_map, rate_types);
+            END IF;
+            END LOOP;
+            ELSE
+            DECLARE
+            premium_key TEXT;
+            premium_obj JSONB;
+            rate_obj JSONB;
+            premium_value NUMERIC;
+            BEGIN
+            FOR premium_key IN SELECT jsonb_object_keys(benefit_premiums)
+            LOOP
+            premium_obj := benefit_premiums -> premium_key;
+
+            IF premium_obj IS NULL OR jsonb_typeof(premium_obj) != 'object'
+            OR premium_key IN ('totalMonthlyPremiums', 'annualPremium') THEN
+            CONTINUE;
+            END IF;
+
+            IF (includes_param IS NULL OR premium_key = ANY(includes_param))
+            AND (excludes_param IS NULL OR NOT (premium_key = ANY(excludes_param))) THEN
+            IF premium_obj ? 'single' OR premium_obj ? 'couple' OR premium_obj ? 'family' THEN
+            FOR rate_type IN SELECT unnest(rate_types)
+            LOOP
+            rate_obj := premium_obj -> rate_type;
+            IF rate_obj IS NOT NULL AND jsonb_typeof(rate_obj) = 'object' THEN
+            premium_value := COALESCE((rate_obj ->> 'premium')::NUMERIC, 0);
+            type_rate_map := jsonb_set(
+            type_rate_map,
+            ARRAY[rate_type],
+            to_jsonb(COALESCE((type_rate_map ->> rate_type)::NUMERIC, 0) + premium_value)
+            );
+            END IF;
+            END LOOP;
+            ELSE
+            premium_value := COALESCE((premium_obj ->> 'premium')::NUMERIC, 0);
+            type_rate_map := jsonb_set(
+            type_rate_map,
+            ARRAY['shared'],
+            to_jsonb(COALESCE((type_rate_map ->> 'shared')::NUMERIC, 0) + premium_value)
+            );
+            END IF;
+            END IF;
+            END LOOP;
+            END;
+            END IF;
+
+            shared_amount := COALESCE((type_rate_map ->> 'shared')::NUMERIC, 0) / number_of_employees_param;
+
+            FOR i IN 1..array_length(rate_types, 1)
+            LOOP
+            rate_type := rate_types[i];
+            rate_name := rate_display[i];
+            total_premium := COALESCE((type_rate_map ->> rate_type)::NUMERIC, 0) + shared_amount;
+            formatted_premium := fn_format_currency_with_symbol_java_style(total_premium);
+
+            IF NOT benefit_map ? rate_type THEN
+            benefit_map := benefit_map || jsonb_build_object(
+            rate_type,
+            jsonb_build_object(
+            'name', rate_name,
+            'key', rate_type,
+            'values', '{}'::jsonb
+            )
+            );
+            END IF;
+
+            benefit_map := jsonb_set(
+            benefit_map,
+            ARRAY[rate_type, 'values', carrier_name],
+            to_jsonb(formatted_premium)
+            );
+            END LOOP;
+            END IF;
+            END LOOP;
+
+            FOR rate_type IN SELECT unnest(rate_types)
+            LOOP
+            IF benefit_map ? rate_type THEN
+            benefit_obj := benefit_map -> rate_type;
+            benefits_array := benefits_array || jsonb_build_array(benefit_obj);
+            END IF;
+            END LOOP;
+
+            section_obj := jsonb_build_object(
+            'name', 'Rates Per Employee',
+            'id', 'ratesPerEmployee',
+            'benefits', benefits_array
+            );
+            sections_array := sections_array || jsonb_build_array(section_obj);
+
+            RETURN jsonb_build_object(
+            'carriers', carriers_array,
+            'sections', sections_array
+            );
+            END;
+            $$;
+        </sql>
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION fn_get_renewal_charges_and_targeted_claims_v2(
+            target_plan_uuid UUID
+            )
+            RETURNS JSON
+            LANGUAGE plpgsql
+            AS $$
+            DECLARE
+            v_plan_id INTEGER;
+            v_employee_class_id INTEGER;
+            quote_record RECORD;
+            quote_json JSONB;
+            carrier_name TEXT;
+            ehc_prem NUMERIC := 0;
+            ehc_vol NUMERIC := 0;
+            dental_prem NUMERIC := 0;
+            dental_vol NUMERIC := 0;
+            ehc_avg NUMERIC := 0;
+            dental_avg NUMERIC := 0;
+            trend_ehc NUMERIC;
+            ibnr_ehc NUMERIC;
+            tlr_ehc NUMERIC;
+            ibnr_dental NUMERIC;
+            tlr_dental NUMERIC;
+            amount NUMERIC := 0;
+            renewal_percent NUMERIC := 0;
+            renewal_percent_str TEXT;
+            carrier_list TEXT[] := '{}';
+            section_list JSONB := '[]'::JSONB;
+            renewal_section_list JSONB := '[]'::JSONB;
+            x RECORD;
+            -- Variables to track if data is present
+            trend_ehc_text TEXT;
+            ibnr_ehc_text TEXT;
+            tlr_ehc_text TEXT;
+            ibnr_dental_text TEXT;
+            tlr_dental_text TEXT;
+            amount_text TEXT;
+            BEGIN
+            -- Get plan_id
+            SELECT p.plan_id INTO v_plan_id
+            FROM plan p
+            WHERE p.plan_uuid = target_plan_uuid
+            ORDER BY p.plan_id ASC
+            LIMIT 1;
+            IF v_plan_id IS NULL THEN
+            RETURN jsonb_build_object('carriers', ARRAY[]::TEXT[], 'sections', '[]'::JSONB);
+            END IF;
+            -- Get first RTQ employee_class_id
+            SELECT employee_class_id INTO v_employee_class_id
+            FROM employee_class
+            WHERE plan_id = v_plan_id AND rtq_set_flag = TRUE
+            ORDER BY employee_class_id ASC
+            LIMIT 1;
+            IF v_employee_class_id IS NULL THEN
+            RETURN jsonb_build_object('carriers', ARRAY[]::TEXT[], 'sections', '[]'::JSONB);
+            END IF;
+            FOR quote_record IN
+            SELECT * FROM employee_class_quote
+            WHERE employee_class_id = v_employee_class_id
+            ORDER BY employee_class_quote_id ASC
+            LOOP
+            quote_json := quote_record.formatted_quote_details::jsonb;
+            -- Get carrier name
+            SELECT c.description INTO carrier_name
+            FROM quote q
+            JOIN carrier c ON q.carrier_id = c.carrier_id
+            WHERE q.quote_id = quote_record.quote_id;
+            carrier_list := array_append(carrier_list, carrier_name);
+            -- Reset totals
+            ehc_prem := 0;
+            ehc_vol := 0;
+            dental_prem := 0;
+            dental_vol := 0;
+            -- Extract rating factors - check for null/empty and set to dash
+            trend_ehc_text := quote_json #>> '{benefitPremiums,ratingFactors,extendedHealthRatingFactors,pooling}';
+            IF trend_ehc_text IS NULL OR trend_ehc_text = '' OR trend_ehc_text = '0' THEN
+            trend_ehc := NULL;
+            ELSE
+            trend_ehc := (regexp_replace(trend_ehc_text, '[^0-9\.]', '', 'g'))::NUMERIC;
+            END IF;
+            ibnr_ehc_text := quote_json #>> '{benefitPremiums,ratingFactors,extendedHealthRatingFactors,ibnr}';
+            IF ibnr_ehc_text IS NULL OR ibnr_ehc_text = '' OR ibnr_ehc_text = '0' THEN
+            ibnr_ehc := NULL;
+            ELSE
+            ibnr_ehc := (regexp_replace(ibnr_ehc_text, '[^0-9\.]', '', 'g'))::NUMERIC;
+            END IF;
+            tlr_ehc_text := quote_json #>> '{benefitPremiums,ratingFactors,extendedHealthRatingFactors,targetLossRatio}';
+            IF tlr_ehc_text IS NULL OR tlr_ehc_text = '' OR tlr_ehc_text = '0' THEN
+            tlr_ehc := NULL;
+            ELSE
+            tlr_ehc := (regexp_replace(tlr_ehc_text, '[^0-9\.]', '', 'g'))::NUMERIC;
+            tlr_ehc := 100 - tlr_ehc;
+            END IF;
+            ibnr_dental_text := quote_json #>> '{benefitPremiums,ratingFactors,dentalRatingFactors,ibnr}';
+            IF ibnr_dental_text IS NULL OR ibnr_dental_text = '' OR ibnr_dental_text = '0' THEN
+            ibnr_dental := NULL;
+            ELSE
+            ibnr_dental := (regexp_replace(ibnr_dental_text, '[^0-9\.]', '', 'g'))::NUMERIC;
+            END IF;
+            tlr_dental_text := quote_json #>> '{benefitPremiums,ratingFactors,dentalRatingFactors,targetLossRatio}';
+            IF tlr_dental_text IS NULL OR tlr_dental_text = '' OR tlr_dental_text = '0' THEN
+            tlr_dental := NULL;
+            ELSE
+            tlr_dental := (regexp_replace(tlr_dental_text, '[^0-9\.]', '', 'g'))::NUMERIC;
+            tlr_dental := 100 - tlr_dental;
+            END IF;
+            -- Sum EHC volumes and premiums
+            FOR x IN SELECT * FROM jsonb_each(quote_json #> '{benefitPremiums,extendedHealthPremium}')
+            LOOP
+            ehc_vol := ehc_vol + COALESCE((x.value ->> 'volume')::NUMERIC, 0);
+            ehc_prem := ehc_prem + COALESCE((x.value ->> 'premium')::NUMERIC, 0);
+            END LOOP;
+            -- Sum Dental volumes and premiums
+            FOR x IN SELECT * FROM jsonb_each(quote_json #> '{benefitPremiums,dentalCarePremium}')
+            LOOP
+            dental_vol := dental_vol + COALESCE((x.value ->> 'volume')::NUMERIC, 0);
+            dental_prem := dental_prem + COALESCE((x.value ->> 'premium')::NUMERIC, 0);
+            END LOOP;
+            -- Calculate average premiums per unit volume, monthly * 12
+            IF ehc_vol > 0 THEN
+            ehc_avg := (ehc_prem / ehc_vol) * 12;
+            ELSE
+            ehc_avg := 0;
+            END IF;
+            IF dental_vol > 0 THEN
+            dental_avg := (dental_prem / dental_vol) * 12;
+            ELSE
+            dental_avg := 0;
+            END IF;
+            -- Calculate targetClaimsValue applying renewal charges
+            -- Check if any required values are null
+            IF trend_ehc IS NULL OR ibnr_ehc IS NULL OR tlr_ehc IS NULL OR
+            ibnr_dental IS NULL OR tlr_dental IS NULL OR
+            (ehc_avg = 0 AND dental_avg = 0) THEN
+            amount_text := '-';
+            ELSE
+            amount :=
+            (ehc_avg * (1 - (trend_ehc / 100)) * (1 - (ibnr_ehc / 100)) * (1 - (tlr_ehc / 100))) +
+            (dental_avg * (1 - (ibnr_dental / 100)) * (1 - (tlr_dental / 100)));
+            amount_text := ROUND(amount::NUMERIC, 2)::TEXT;
+            END IF;
+            section_list := section_list || jsonb_build_object('amount', amount_text);
+            -- Calculate renewal charge percentage and ceil to one decimal
+            IF amount_text = '-' OR (ehc_avg + dental_avg) = 0 THEN
+            renewal_percent_str := '-';
+            ELSE
+            renewal_percent := (1 - (amount / (ehc_avg + dental_avg))) * 100;
+            renewal_percent_str := TO_CHAR(CEIL(renewal_percent * 10) / 10, 'FM999990.0') || '%';
+            END IF;
+            -- Append renewal charge
+            renewal_section_list := renewal_section_list || jsonb_build_object(
+            'renewalCharge', renewal_percent_str
+            );
+            END LOOP;
+            RETURN jsonb_build_object(
+            'targetedClaims', jsonb_build_object(
+            'carriers', carrier_list,
+            'sections', section_list
+            ),
+            'renewalCharges', jsonb_build_object(
+            'carriers', carrier_list,
+            'sections', renewal_section_list
+            )
+            );
+            END;
+            $$;
+        </sql>
+    </changeSet>
+    <changeSet author="Ajay (generated)" id="728671691900-09">
+        <sql splitStatements="false">
+            <![CDATA[
+            CREATE OR REPLACE FUNCTION fn_format_currency_with_symbol_java_style(
+                amount NUMERIC
+            )
+            RETURNS TEXT
+            LANGUAGE plpgsql
+            AS $$
+            BEGIN
+                    IF
+            amount IS NULL THEN
+                        RETURN '-';
+            END IF;
+
+                    IF
+            amount = 0 THEN
+                        RETURN '$0';
+            END IF;
+
+            RETURN '$' || to_char(round(amount, 2), 'FM999,999,990.00');
+            END;
+            $$;
+            ]]>
+        </sql>
+        <sql splitStatements="false">
+            <![CDATA[
+            CREATE OR REPLACE FUNCTION fn_format_percentage_java_style(
+                percentage NUMERIC
+            )
+            RETURNS TEXT
+            LANGUAGE plpgsql
+            AS $$
+            BEGIN
+                    IF
+            percentage IS NULL THEN
+                        RETURN '-';
+            END IF;
+
+                    IF
+            percentage = 0 THEN
+                        RETURN '0%';
+            END IF;
+
+            RETURN to_char(round(percentage, 2), 'FM999,999,990.00') || '%';
+            END;
+            $$;
+            ]]>
+        </sql>
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION fn_get_cutting_to_the_chase_report_data_v3(
+            plan_uuid_param TEXT,
+            number_of_employees_param INTEGER,
+            includes_param TEXT[],
+            excludes_param TEXT[]
+            )
+            RETURNS JSON
+            LANGUAGE plpgsql
+            AS $$
+            DECLARE
+            benefit_premiums_key TEXT := 'benefitPremiums';
+            rtq_name TEXT := 'RTQ';
+            quote_record RECORD;
+            benefit_premiums JSONB;
+            carriers_array JSONB := '[]'::jsonb;
+            sections_array JSONB := '[]'::jsonb;
+            section_obj JSONB;
+            benefits_array JSONB := '[]'::jsonb;
+            benefit_obj JSONB;
+            carrier_name TEXT;
+            benefit_map JSONB := '{}'::jsonb;
+
+            -- CuttingToTheChase specific variables for calculations
+            total_monthly_premium NUMERIC;
+            annual_premium NUMERIC;
+            first_carrier_annual NUMERIC := NULL;
+            difference_amount NUMERIC;
+            difference_percentage NUMERIC;
+            carrier_order INT := 0;
+
+            -- New rankings array to store rank as strings
+            rankings_array JSONB := '[]'::jsonb;
+            BEGIN
+            -- Get all quotes for the plan and calculate totals
+            FOR quote_record IN
+            SELECT ecq.formatted_quote_details,
+                   c.description AS carrier_description
+            FROM sandf.plan p
+                     JOIN sandf.quote q ON q.plan_id = p.plan_id
+                     JOIN sandf.carrier c ON c.carrier_id = q.carrier_id
+                     JOIN sandf.employee_class_quote ecq ON q.quote_id = ecq.quote_id
+                     JOIN sandf.employee_class ec ON ecq.employee_class_id = ec.employee_class_id
+            WHERE p.plan_uuid = plan_uuid_param::uuid
+            AND ec.name = rtq_name
+            AND ecq.formatted_quote_details IS NOT NULL
+            AND ecq.formatted_quote_details != '{}'::jsonb
+            ORDER BY c.description -- consistent ordering for difference calculations
+                LOOP
+                carrier_name := quote_record.carrier_description;
+            carrier_order := carrier_order + 1;
+
+            -- Append current rank as string to rankings array
+            rankings_array := rankings_array || to_jsonb(carrier_order::TEXT);
+
+            -- Add carrier to carriers array if not already present
+            IF NOT carriers_array ? carrier_name THEN
+            carriers_array := carriers_array || jsonb_build_array(carrier_name);
+            END IF;
+
+            -- Extract benefit premiums from formatted_quote_details
+            benefit_premiums := quote_record.formatted_quote_details -> benefit_premiums_key;
+
+            -- Process benefit premiums if found
+            IF benefit_premiums IS NOT NULL AND jsonb_typeof(benefit_premiums) = 'object' THEN
+            -- Extract totalMonthlyPremiums directly from benefitPremiums
+            total_monthly_premium := COALESCE((benefit_premiums ->> 'totalMonthlyPremiums')::NUMERIC, 0);
+
+            -- Calculate annual premium
+            annual_premium := total_monthly_premium * 12;
+
+            -- Set first carrier annual for difference calculations
+            IF first_carrier_annual IS NULL THEN
+            first_carrier_annual := annual_premium;
+            END IF;
+
+            -- Calculate differences
+            difference_amount := annual_premium - first_carrier_annual;
+            IF first_carrier_annual != 0 THEN
+            difference_percentage := (difference_amount / first_carrier_annual) * 100;
+            ELSE
+            difference_percentage := 0;
+            END IF;
+
+            -- Add totalMonthlyPremiums benefit (always include for CuttingToTheChase)
+            IF NOT benefit_map ? 'calculations.totalMonthlyPremiums' THEN
+            benefit_map := benefit_map || jsonb_build_object(
+            'calculations.totalMonthlyPremiums',
+            jsonb_build_object(
+            'name', 'Total Monthly Premiums',
+            'key', 'totalMonthlyPremiums',
+            'section', 'calculations',
+            'values', '{}'::jsonb
+            )
+            );
+            END IF;
+            benefit_map := jsonb_set(
+            benefit_map,
+            ARRAY['calculations.totalMonthlyPremiums', 'values', carrier_name],
+            to_jsonb(sandf.fn_format_currency_with_symbol_java_style(total_monthly_premium))
+            );
+
+            -- Add differencePercentage benefit (always include for CuttingToTheChase)
+            IF carrier_order > 1 THEN
+            IF NOT benefit_map ? 'calculations.differencePercentage' THEN
+            benefit_map := benefit_map || jsonb_build_object(
+            'calculations.differencePercentage',
+            jsonb_build_object(
+            'name', 'Percentage Different From #1',
+            'key', 'differencePercentage',
+            'section', 'calculations',
+            'values', '{}'::jsonb
+            )
+            );
+            END IF;
+            benefit_map := jsonb_set(
+            benefit_map,
+            ARRAY['calculations.differencePercentage', 'values', carrier_name],
+            to_jsonb(sandf.fn_format_percentage_java_style(difference_percentage))
+            );
+            ELSE
+            -- For first carrier, set empty value "-" for difference field
+            IF NOT benefit_map ? 'calculations.differencePercentage' THEN
+            benefit_map := benefit_map || jsonb_build_object(
+            'calculations.differencePercentage',
+            jsonb_build_object(
+            'name', 'Percentage Different From #1',
+            'key', 'differencePercentage',
+            'section', 'calculations',
+            'values', '{}'::jsonb
+            )
+            );
+            END IF;
+            benefit_map := jsonb_set(
+            benefit_map,
+            ARRAY['calculations.differencePercentage', 'values', carrier_name],
+            to_jsonb('-'::text)
+            );
+            END IF;
+            END IF;
+            END LOOP;
+
+            -- Build benefits array from benefit_map (only totalMonthlyPremiums and differencePercentage)
+            IF benefit_map ? 'calculations.totalMonthlyPremiums' THEN
+            benefit_obj := benefit_map -> 'calculations.totalMonthlyPremiums';
+            benefits_array := benefits_array || jsonb_build_array(benefit_obj);
+            END IF;
+
+            IF benefit_map ? 'calculations.differencePercentage' THEN
+            benefit_obj := benefit_map -> 'calculations.differencePercentage';
+            benefits_array := benefits_array || jsonb_build_array(benefit_obj);
+            END IF;
+
+            -- Only create the "Totals" section if we have benefits
+            IF jsonb_array_length(benefits_array) > 0 THEN
+            section_obj := jsonb_build_object(
+            'name', 'Totals',
+            'id', 'calculations',
+            'benefits', benefits_array
+            );
+            sections_array := sections_array || jsonb_build_array(section_obj);
+            END IF;
+
+            -- Return the results in the new format including rankings
+            RETURN jsonb_build_object(
+                    'carriers', carriers_array,
+                    'sections', sections_array,
+                    'rankings', rankings_array
+                   )::text;
+            END;
+            $$;
+        </sql>
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION fn_get_other_consideration_v2(
+            target_plan_uuid UUID
+            )
+            RETURNS JSON
+            LANGUAGE plpgsql
+            AS $$
+
+            DECLARE
+            v_plan_id INTEGER;
+            v_employee_class_id INTEGER;
+            quote_record RECORD;
+            quote_json JSONB;
+            carrier_name TEXT;
+            carrier_list TEXT[] := '{}';
+            benefit_keys TEXT[] := ARRAY[
+            'insuredBenefitsRateGuarantee',
+            'eHCAndDentalRateGuarantee',
+            'renewalRateCap',
+            'renewalModel'
+            ];
+            benefit_names TEXT[] := ARRAY[
+            'Insured Benefits',
+            'EHC + Dental',
+            'Renewal Rate Cap',
+            'Renewal Model'
+            ];
+            benefit_index INT;
+            benefit_key TEXT;
+            benefit_name TEXT;
+            benefit_value TEXT;
+            benefit_value_map JSONB := '{}';
+            rate_guarantees JSONB;
+            values_json JSONB;
+            section_benefits JSONB := '[]'::JSONB;
+            section_json JSONB;
+            BEGIN
+            -- Get plan_id
+            SELECT p.plan_id INTO v_plan_id
+            FROM sandf.plan p
+            WHERE p.plan_uuid = target_plan_uuid
+            ORDER BY p.plan_id ASC
+                LIMIT 1;
+
+            IF v_plan_id IS NULL THEN
+            RETURN jsonb_build_object(
+            'RatingFactorsAndGuarantees', jsonb_build_object(
+            'carriers', carrier_list,
+            'sections', '[]'::JSONB
+            )
+            );
+            END IF;
+
+            -- Get first RTQ employee_class_id
+            SELECT employee_class_id INTO v_employee_class_id
+            FROM sandf.employee_class
+            WHERE plan_id = v_plan_id AND rtq_set_flag = TRUE
+            ORDER BY employee_class_id ASC
+                LIMIT 1;
+
+            IF v_employee_class_id IS NULL THEN
+            RETURN jsonb_build_object(
+            'RatingFactorsAndGuarantees', jsonb_build_object(
+            'carriers', carrier_list,
+            'sections', '[]'::JSONB
+            )
+            );
+            END IF;
+
+            FOR quote_record IN
+            SELECT * FROM sandf.employee_class_quote
+            WHERE employee_class_id = v_employee_class_id
+            ORDER BY employee_class_quote_id ASC
+                LOOP
+            quote_json := quote_record.formatted_quote_details::jsonb;
+
+            -- Get carrier name
+            SELECT c.description INTO carrier_name
+            FROM sandf.quote q
+                     JOIN sandf.carrier c ON q.carrier_id = c.carrier_id
+            WHERE q.quote_id = quote_record.quote_id;
+
+            IF NOT carrier_name = ANY(carrier_list) THEN
+            carrier_list := array_append(carrier_list, carrier_name);
+            END IF;
+
+            rate_guarantees := quote_json #> '{benefitPremiums,rateGuarantees}';
+
+            -- Loop through benefit keys and assign values per carrier
+            FOR benefit_index IN 1 .. array_length(benefit_keys, 1)
+            LOOP
+            benefit_key := benefit_keys[benefit_index];
+            benefit_name := benefit_names[benefit_index];
+            benefit_value := COALESCE(rate_guarantees ->> benefit_key, '-');
+
+            -- Merge value for current carrier into the JSON map
+            IF benefit_value_map ? benefit_key THEN
+            benefit_value_map := jsonb_set(
+            benefit_value_map,
+            ARRAY[benefit_key, carrier_name],
+            to_jsonb(benefit_value),
+            true
+            );
+            ELSE
+            benefit_value_map := jsonb_set(
+            benefit_value_map,
+            ARRAY[benefit_key],
+            jsonb_build_object(carrier_name, benefit_value),
+            true
+            );
+            END IF;
+            END LOOP;
+            END LOOP;
+
+            -- Build benefits array
+            FOR benefit_index IN 1 .. array_length(benefit_keys, 1)
+            LOOP
+            benefit_key := benefit_keys[benefit_index];
+            benefit_name := benefit_names[benefit_index];
+            values_json := benefit_value_map -> benefit_key;
+
+            section_benefits := section_benefits || jsonb_build_object(
+            'key', benefit_key,
+            'name', benefit_name,
+            'values', values_json
+            );
+            END LOOP;
+
+            -- Final section structure
+            section_json := jsonb_build_object(
+            'key', 'rateGuarantees',
+            'name', 'Rate Guarantees',
+            'benefits', section_benefits
+            );
+
+            RETURN jsonb_build_object(
+                    'RatingFactorsAndGuarantees', jsonb_build_object(
+                            'carriers', carrier_list,
+                            'sections', jsonb_build_array(section_json)
+                                                  )
+                   );
+            END;
+            $$;
+        </sql>
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION fn_get_plan_design_report_data_v3(
+            plan_uuid_param TEXT,
+            number_of_employees_param INTEGER,
+            includes_param TEXT[],
+            excludes_param TEXT[]
+            )
+            RETURNS JSON
+            LANGUAGE plpgsql
+            AS $$
+
+            DECLARE
+            plan_details_key TEXT := 'planDetails';
+            rtq_name TEXT := 'RTQ';
+            quote_record RECORD;
+            plan_details JSONB;
+            fields JSONB;
+            field_item JSONB;
+            carriers_array JSONB := '[]'::jsonb;
+            sections_array JSONB := '[]'::jsonb;
+            section_obj JSONB;
+            benefits_array JSONB;
+            benefit_obj JSONB;
+            carrier_name TEXT;
+            group_name TEXT;
+            group_display_name TEXT;
+            benefit_name TEXT;
+            benefit_key TEXT;
+            benefit_values JSONB := '{}'::jsonb;
+            field_details JSONB;
+            field_detail JSONB;
+            carrier_value TEXT;
+            section_map JSONB := '{}'::jsonb;
+            section_names TEXT[];
+            section_name TEXT;
+            section_id TEXT;
+            section_display_name TEXT;
+            benefit_map JSONB := '{}'::jsonb;
+            benefit_keys TEXT[];
+            benefit_key_item TEXT;
+            section_order_record RECORD;
+            benefit_order_record RECORD;
+            BEGIN
+            FOR quote_record IN
+            SELECT ecq.formatted_quote_details,
+                   c.description as carrier_description
+            FROM sandf.plan p
+                     JOIN sandf.quote q ON q.plan_id = p.plan_id
+                     JOIN sandf.carrier c ON c.carrier_id = q.carrier_id
+                     JOIN sandf.sandf.employee_class_quote ecq ON q.quote_id = ecq.quote_id
+                     JOIN sandf.employee_class ec ON ecq.employee_class_id = ec.employee_class_id
+            WHERE p.plan_uuid = plan_uuid_param::uuid
+            AND ec.name = 'RTQ'
+            AND ecq.formatted_quote_details IS NOT NULL
+            AND ecq.formatted_quote_details != '{}'::jsonb
+            LOOP
+            carrier_name := quote_record.carrier_description;
+
+            IF NOT carriers_array ? carrier_name THEN
+            carriers_array := carriers_array || jsonb_build_array(carrier_name);
+            END IF;
+
+            plan_details := quote_record.formatted_quote_details -> plan_details_key;
+
+            IF plan_details IS NOT NULL AND jsonb_typeof(plan_details) = 'object' THEN
+            fields := plan_details -> 'fields';
+            IF fields IS NOT NULL AND jsonb_typeof(fields) = 'array' THEN
+            FOR field_item IN SELECT jsonb_array_elements(fields)
+                                                                                                            LOOP
+                                                                                                     group_name := field_item ->> 'groupName';
+            IF group_name IS NULL THEN
+            group_name := field_item ->> 'name';
+            END IF;
+
+            SELECT friendly INTO group_display_name
+            FROM sandf.ui_field
+            WHERE name = group_name
+                LIMIT 1;
+            IF group_display_name IS NULL THEN
+            group_display_name := COALESCE(field_item ->> 'friendly', group_name);
+            END IF;
+
+            IF (includes_param IS NULL OR group_name = ANY(includes_param))
+            AND (excludes_param IS NULL OR NOT (group_name = ANY(excludes_param))) THEN
+
+            section_map := section_map || jsonb_build_object(group_name, group_display_name);
+
+            field_details := field_item -> 'fields';
+            IF field_details IS NOT NULL AND jsonb_typeof(field_details) = 'array' THEN
+            FOR field_detail IN SELECT jsonb_array_elements(field_details)
+                                                                                                               LOOP
+                                                                                                        benefit_name := field_detail ->> 'friendly';
+            benefit_key := field_detail ->> 'name';
+            carrier_value := field_detail ->> 'value';
+
+            IF carrier_value IS NULL OR trim(carrier_value) = '' THEN
+            carrier_value := '-';
+            END IF;
+
+            benefit_key_item := group_name || '.' || benefit_key;
+
+            IF benefit_name IS NULL THEN
+            SELECT friendly INTO benefit_name
+            FROM sandf.ui_field
+            WHERE name = benefit_key
+                LIMIT 1;
+            IF benefit_name IS NULL THEN
+            benefit_name := benefit_key;
+            END IF;
+            END IF;
+
+            IF NOT benefit_map ? benefit_key_item THEN
+            benefit_map := benefit_map || jsonb_build_object(
+            benefit_key_item,
+            jsonb_build_object(
+            'name', benefit_name,
+            'key', benefit_key,
+            'section', group_name,
+            'values', '{}'::jsonb
+            )
+            );
+            END IF;
+
+            benefit_map := jsonb_set(
+            benefit_map,
+            ARRAY[benefit_key_item, 'values', carrier_name],
+            to_jsonb(carrier_value)
+            );
+            END LOOP;
+            END IF;
+            END IF;
+            END LOOP;
+            ELSE
+            -- Fallback to simple key-value object
+            DECLARE
+            benefit_data JSONB;
+            field_key TEXT;
+            show_value TEXT;
+            BEGIN
+            FOR benefit_key IN SELECT jsonb_object_keys(plan_details)
+                                          LOOP
+                                   IF (includes_param IS NULL OR benefit_key = ANY(includes_param))
+                                   AND (excludes_param IS NULL OR NOT (benefit_key = ANY(excludes_param))) THEN
+
+            benefit_data := plan_details -> benefit_key;
+
+            IF benefit_data IS NULL OR jsonb_typeof(benefit_data) != 'object' THEN
+            CONTINUE;
+            END IF;
+
+            show_value := benefit_data ->> 'show';
+            IF show_value IS NOT NULL AND show_value::boolean = false THEN
+            CONTINUE;
+            END IF;
+
+            SELECT friendly INTO section_display_name
+            FROM sandf.ui_field
+            WHERE name = benefit_key
+                LIMIT 1;
+
+            IF section_display_name IS NULL THEN
+            section_display_name := benefit_key;
+            END IF;
+
+            section_map := section_map || jsonb_build_object(benefit_key, section_display_name);
+
+            FOR field_key IN SELECT jsonb_object_keys(benefit_data)
+                                        LOOP
+                                 IF field_key = 'show' THEN
+            CONTINUE;
+            END IF;
+
+            carrier_value := benefit_data ->> field_key;
+            IF carrier_value IS NULL OR trim(carrier_value) = '' THEN
+            carrier_value := '-';
+            END IF;
+
+            benefit_key_item := benefit_key || '.' || field_key;
+
+            SELECT friendly INTO benefit_name
+            FROM sandf.ui_field
+            WHERE name = field_key
+                LIMIT 1;
+
+            IF benefit_name IS NULL THEN
+            benefit_name := field_key;
+            END IF;
+
+            IF NOT benefit_map ? benefit_key_item THEN
+            benefit_map := benefit_map || jsonb_build_object(
+            benefit_key_item,
+            jsonb_build_object(
+            'name', benefit_name,
+            'key', field_key,
+            'section', benefit_key,
+            'values', '{}'::jsonb
+            )
+            );
+            END IF;
+
+            benefit_map := jsonb_set(
+            benefit_map,
+            ARRAY[benefit_key_item, 'values', carrier_name],
+            to_jsonb(carrier_value)
+            );
+            END LOOP;
+            END IF;
+            END LOOP;
+            END;
+            END IF;
+            END IF;
+            END LOOP;
+
+            -- Order sections by display_order from ui_field table
+            FOR section_order_record IN
+            SELECT
+                key as section_name,
+                COALESCE(uf.display_order, 999999) as sort_order
+            FROM jsonb_each_text(section_map)
+                LEFT JOIN sandf.ui_field uf ON uf.name = key
+            ORDER BY sort_order ASC, key ASC
+                LOOP
+                section_name := section_order_record.section_name;
+            section_id := lower(replace(section_name, ' ', ''));
+            section_display_name := COALESCE(section_map ->> section_name, section_name);
+            benefits_array := '[]'::jsonb;
+
+            -- Order benefits within each section by display_order
+            FOR benefit_order_record IN
+            SELECT
+                key as benefit_key_item,
+                value as benefit_obj,
+                COALESCE(uf.display_order, 999999) as sort_order
+            FROM jsonb_each(benefit_map)
+                LEFT JOIN sandf.ui_field uf ON uf.name = (value ->> 'key')
+            WHERE (value ->> 'section') = section_name
+            ORDER BY sort_order ASC, (value ->> 'key') ASC
+                LOOP
+                benefit_obj := benefit_order_record.benefit_obj;
+            benefits_array := benefits_array || jsonb_build_array(benefit_obj);
+            END LOOP;
+
+            section_obj := jsonb_build_object(
+            'name', section_display_name,
+            'id', section_id,
+            'benefits', benefits_array
+            );
+
+            sections_array := sections_array || jsonb_build_array(section_obj);
+            END LOOP;
+
+            RETURN jsonb_build_object(
+                    'carriers', carriers_array,
+                    'sections', sections_array
+                   )::text;
+            END;
+            $$;
+        </sql>
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION fn_get_rate_sheet_report_data_v3(
+            target_uuid_param TEXT,
+            number_of_employees_param INTEGER,
+            includes_param TEXT[],
+            excludes_param TEXT[]
+            )
+            RETURNS JSON
+            LANGUAGE plpgsql
+            AS $$
+
+            DECLARE
+            v_plan_id INT;
+            v_employee_class_id INT;
+            quote_record RECORD;
+            carrier_name TEXT;
+            quote_json JSONB;
+            benefit_premiums JSONB;
+            carrier_list TEXT[] := ARRAY[]::TEXT[];
+            sections_array JSONB := '[]'::jsonb;
+            key_name TEXT;
+            val JSONB;
+            subkey_name TEXT;
+            subval JSONB;
+            benefit_values JSONB;
+            section_obj JSONB;
+
+            -- New variables for calculations
+            calculations_array JSONB := '[]'::jsonb;
+            calc_obj JSONB;
+            monthly_premiums_map JSONB := '{}'::jsonb;
+            annual_premiums_map JSONB := '{}'::jsonb;
+            first_annual_premium NUMERIC;
+            carrier_order TEXT[] := ARRAY[]::TEXT[];
+
+            -- Variables for friendly names and ordering
+            friendly_name TEXT;
+            sub_friendly_name TEXT;
+            section_display_name TEXT;
+            temp_sections_array JSONB := '[]'::jsonb;
+            ordered_section RECORD;
+            BEGIN
+            -- Convert plan_uuid text to plan_id
+            SELECT p.plan_id INTO v_plan_id
+            FROM sandf.plan p
+            WHERE p.plan_uuid = target_uuid_param::uuid
+            ORDER BY p.plan_id ASC
+                LIMIT 1;
+
+            IF v_plan_id IS NULL THEN
+            RETURN jsonb_build_object('carriers', ARRAY[]::TEXT[], 'sections', '[]'::JSONB, 'calculations', '[]'::JSONB);
+            END IF;
+
+            -- Get first employee_class_id with rtq_set_flag TRUE
+            SELECT employee_class_id INTO v_employee_class_id
+            FROM sandf.employee_class
+            WHERE plan_id = v_plan_id AND rtq_set_flag = TRUE
+            ORDER BY employee_class_id ASC
+                LIMIT 1;
+
+            IF v_employee_class_id IS NULL THEN
+            RETURN jsonb_build_object('carriers', ARRAY[]::TEXT[], 'sections', '[]'::JSONB, 'calculations', '[]'::JSONB);
+            END IF;
+
+            -- Loop through quotes for this employee class
+            FOR quote_record IN
+            SELECT * FROM sandf.employee_class_quote
+            WHERE employee_class_id = v_employee_class_id
+            ORDER BY employee_class_quote_id ASC
+                LOOP
+            quote_json := quote_record.formatted_quote_details::jsonb;
+            benefit_premiums := quote_json -> 'benefitPremiums';
+
+            -- Get carrier name for the quote
+            SELECT c.description INTO carrier_name
+            FROM sandf.quote q
+                     JOIN sandf.carrier c ON q.carrier_id = c.carrier_id
+            WHERE q.quote_id = quote_record.quote_id;
+
+            -- Add to carrier list if not present
+            IF NOT carrier_name = ANY(carrier_list) THEN
+            carrier_list := array_append(carrier_list, carrier_name);
+            carrier_order := array_append(carrier_order, carrier_name);
+            END IF;
+
+            -- Capture monthly and annual premium values for calculations
+            monthly_premiums_map := jsonb_set(
+            monthly_premiums_map,
+            ARRAY[carrier_name],
+            to_jsonb(COALESCE((benefit_premiums ->> 'totalMonthlyPremiums')::NUMERIC, 0))
+            );
+            annual_premiums_map := jsonb_set(
+            annual_premiums_map,
+            ARRAY[carrier_name],
+            to_jsonb(COALESCE((benefit_premiums ->> 'annualPremium')::NUMERIC, 0))
+            );
+
+            -- Loop over benefit premiums keys and values with aliasing to avoid ambiguity
+            FOR key_name, val IN
+            SELECT j.k1, j.v1
+            FROM jsonb_each(benefit_premiums) AS j(k1, v1)
+                LOOP
+            -- Include/exclude filtering
+            IF (array_length(includes_param, 1) IS NULL OR key_name = ANY(includes_param))
+            AND (array_length(excludes_param, 1) IS NULL OR NOT key_name = ANY(excludes_param))
+            THEN
+            -- Get friendly name for the main key
+            SELECT friendly INTO friendly_name
+            FROM sandf.ui_field
+            WHERE name = key_name
+                LIMIT 1;
+
+            IF friendly_name IS NULL OR trim(friendly_name) = '' THEN
+            friendly_name := initcap(replace(key_name, '_', ' '));
+            END IF;
+
+            -- Check for nested keys like single, couple, family
+            IF jsonb_typeof(val) = 'object' AND (val ? 'single' OR val ? 'couple' OR val ? 'family') THEN
+            FOR subkey_name, subval IN
+            SELECT j.k2, j.v2
+            FROM jsonb_each(val) AS j(k2, v2)
+                LOOP
+            -- Get friendly name for subkey
+            SELECT friendly INTO sub_friendly_name
+            FROM sandf.ui_field
+            WHERE name = subkey_name
+                LIMIT 1;
+
+            IF sub_friendly_name IS NULL OR trim(sub_friendly_name) = '' THEN
+            sub_friendly_name := initcap(subkey_name);
+            END IF;
+
+            -- Special case: append friendly names for dental and extended health
+            IF key_name IN ('dental', 'extended_health') THEN
+            section_display_name := friendly_name || ' ' || sub_friendly_name;
+            ELSE
+            section_display_name := friendly_name || ' ' || sub_friendly_name;
+            END IF;
+
+            section_obj := (
+            SELECT elem FROM jsonb_array_elements(sections_array) elem
+            WHERE elem->>'id' = key_name || '_' || subkey_name
+            LIMIT 1
+            );
+
+            IF section_obj IS NOT NULL THEN
+            benefit_values := section_obj->'values';
+            ELSE
+            benefit_values := '{}'::jsonb;
+            END IF;
+
+            benefit_values := benefit_values || jsonb_build_object(
+            carrier_name,
+            jsonb_build_object(
+            'rate', COALESCE(subval->'rate', to_jsonb('-'::TEXT)),
+            'volume', COALESCE(subval->'volume', to_jsonb('-'::TEXT)),
+            'premium', COALESCE(subval->'premium', to_jsonb('-'::TEXT))
+            )
+            );
+
+            section_obj := jsonb_build_object(
+            'id', key_name || '_' || subkey_name,
+            'name', section_display_name,
+            'values', benefit_values,
+            'sort_key', key_name || '_' || subkey_name
+            );
+
+            -- Remove old section if exists
+            sections_array := (
+            SELECT COALESCE(jsonb_agg(elem), '[]'::jsonb)
+            FROM jsonb_array_elements(sections_array) elem
+            WHERE elem->>'id' != key_name || '_' || subkey_name
+            );
+
+            -- Append updated section
+            sections_array := sections_array || section_obj;
+            END LOOP;
+            ELSE
+            -- No nested keys, process as single section
+            section_obj := (
+            SELECT elem FROM jsonb_array_elements(sections_array) elem
+            WHERE elem->>'id' = key_name
+            LIMIT 1
+            );
+
+            IF section_obj IS NOT NULL THEN
+            benefit_values := section_obj->'values';
+            ELSE
+            benefit_values := '{}'::jsonb;
+            END IF;
+
+            benefit_values := benefit_values || jsonb_build_object(
+            carrier_name,
+            jsonb_build_object(
+            'rate', COALESCE(val->'rate', to_jsonb('-'::TEXT)),
+            'volume', COALESCE(val->'volume', to_jsonb('-'::TEXT)),
+            'premium', COALESCE(val->'premium', to_jsonb('-'::TEXT))
+            )
+            );
+
+            section_obj := jsonb_build_object(
+            'id', key_name,
+            'name', friendly_name,
+            'values', benefit_values,
+            'sort_key', key_name
+            );
+
+            -- Remove old section if exists
+            sections_array := (
+            SELECT COALESCE(jsonb_agg(elem), '[]'::jsonb)
+            FROM jsonb_array_elements(sections_array) elem
+            WHERE elem->>'id' != key_name
+            );
+
+            -- Append updated section
+            sections_array := sections_array || section_obj;
+            END IF;
+            END IF;
+            END LOOP;
+            END LOOP;
+
+            -- Order sections by display_order from ui_field table
+            temp_sections_array := '[]'::jsonb;
+            FOR ordered_section IN
+            SELECT
+                elem as section_data,
+                COALESCE(uf.display_order, 999999) as sort_order,
+                elem->>'sort_key' as section_key
+            FROM jsonb_array_elements(sections_array) elem
+                LEFT JOIN sandf.ui_field uf ON uf.name = CASE
+                WHEN elem->>'sort_key' LIKE '%_%' THEN
+                split_part(elem->>'sort_key', '_', 1)
+                ELSE
+                elem->>'sort_key'
+            END
+            ORDER BY sort_order ASC, section_key ASC
+            LOOP
+            -- Remove sort_key from final output
+            section_obj := ordered_section.section_data - 'sort_key';
+            temp_sections_array := temp_sections_array || section_obj;
+            END LOOP;
+
+            sections_array := temp_sections_array;
+
+            -- Prepare calculations array with differences and percentages
+            IF array_length(carrier_order, 1) > 0 THEN
+            first_annual_premium := COALESCE((annual_premiums_map ->> carrier_order[1])::NUMERIC, 0);
+
+            FOREACH carrier_name IN ARRAY carrier_order LOOP
+            calc_obj := jsonb_build_object(
+            'carrier', carrier_name,
+            'totalMonthlyPremiums', COALESCE((monthly_premiums_map ->> carrier_name)::NUMERIC, 0),
+            'annualPremium', COALESCE((annual_premiums_map ->> carrier_name)::NUMERIC, 0),
+            '$ Difference From #1',
+            CASE
+            WHEN carrier_name = carrier_order[1] THEN '-'::TEXT
+            WHEN COALESCE((annual_premiums_map ->> carrier_name)::NUMERIC, 0) = 0 THEN '-'::TEXT
+            ELSE to_char(first_annual_premium - COALESCE((annual_premiums_map ->> carrier_name)::NUMERIC, 0), 'FM999999990.00')
+            END,
+            'Percentage Different From #1',
+            CASE
+            WHEN carrier_name = carrier_order[1] THEN '-'::TEXT
+            WHEN COALESCE((annual_premiums_map ->> carrier_name)::NUMERIC, 0) = 0 OR first_annual_premium = 0 THEN '-'::TEXT
+            ELSE to_char(((COALESCE((annual_premiums_map ->> carrier_name)::NUMERIC, 0) - first_annual_premium) / NULLIF(first_annual_premium, 0)) * 100, 'FM999990.00') || '%'
+            END
+            );
+
+            calculations_array := calculations_array || calc_obj;
+            END LOOP;
+            END IF;
+
+            -- Final return object with carriers, sections, and calculations
+            RETURN jsonb_build_object(
+                    'carriers', carrier_list,
+                    'sections', sections_array,
+                    'calculations', calculations_array
+                   );
+            END;
+            $$;
+        </sql>
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION fn_get_rates_per_ee_report_data_v3(
+            plan_uuid_param TEXT,
+            number_of_employees_param INTEGER,
+            includes_param TEXT[],
+            excludes_param TEXT[]
+            )
+            RETURNS JSONB
+            LANGUAGE plpgsql
+            AS $$
+
+            DECLARE
+            benefit_premiums_key TEXT := 'benefitPremiums';
+            rtq_name TEXT := 'RTQ';
+            quote_record RECORD;
+            benefit_premiums JSONB;
+            fields JSONB;
+            field_item JSONB;
+            carriers_array JSONB := '[]'::jsonb;
+            sections_array JSONB := '[]'::jsonb;
+            carrier_name TEXT;
+            group_name TEXT;
+            rate_types TEXT[] := ARRAY['single', 'couple', 'family'];
+            rate_display TEXT[] := ARRAY['Single', 'Couple', 'Family'];
+            type_rate_map JSONB := '{}'::jsonb;
+            shared_amount NUMERIC := 0;
+            total_premium NUMERIC;
+            formatted_premium TEXT;
+            benefit_obj JSONB;
+            section_obj JSONB;
+            benefits_array JSONB := '[]'::jsonb;
+            i INT;
+            rate_type TEXT;
+            rate_name TEXT;
+            benefit_map JSONB := '{}'::jsonb;
+            benefit_key_item TEXT;
+            BEGIN
+            FOR quote_record IN
+            SELECT ecq.formatted_quote_details,
+                   c.description AS carrier_description
+            FROM sandf.plan p
+                     JOIN sandf.quote q ON q.plan_id = p.plan_id
+                     JOIN sandf.carrier c ON c.carrier_id = q.carrier_id
+                     JOIN sandf.employee_class_quote ecq ON q.quote_id = ecq.quote_id
+                     JOIN sandf.employee_class ec ON ecq.employee_class_id = ec.employee_class_id
+            WHERE p.plan_uuid = plan_uuid_param::uuid
+            AND ec.name = 'RTQ'
+            AND ecq.formatted_quote_details IS NOT NULL
+            AND ecq.formatted_quote_details != '{}'::jsonb
+            LOOP
+            carrier_name := quote_record.carrier_description;
+
+            IF NOT carriers_array ? carrier_name THEN
+            carriers_array := carriers_array || jsonb_build_array(carrier_name);
+            END IF;
+
+            benefit_premiums := quote_record.formatted_quote_details -> benefit_premiums_key;
+
+            IF benefit_premiums IS NOT NULL AND jsonb_typeof(benefit_premiums) = 'object' THEN
+            type_rate_map := '{"single": 0, "couple": 0, "family": 0, "shared": 0}'::jsonb;
+
+            fields := benefit_premiums -> 'fields';
+            IF fields IS NOT NULL AND jsonb_typeof(fields) = 'array' THEN
+            FOR field_item IN SELECT jsonb_array_elements(fields)
+                                                                                                                                   LOOP
+                                                                                                                            group_name := field_item ->> 'groupName';
+            IF group_name IS NULL THEN
+            group_name := field_item ->> 'name';
+            END IF;
+
+            IF (includes_param IS NULL OR group_name = ANY(includes_param))
+            AND (excludes_param IS NULL OR NOT (group_name = ANY(excludes_param))) THEN
+            type_rate_map := sandf.fn_update_type_rate_map_v2(field_item, type_rate_map, rate_types);
+            END IF;
+            END LOOP;
+            ELSE
+            DECLARE
+            premium_key TEXT;
+            premium_obj JSONB;
+            rate_obj JSONB;
+            premium_value NUMERIC;
+            BEGIN
+            FOR premium_key IN SELECT jsonb_object_keys(benefit_premiums)
+                                          LOOP
+                                   premium_obj := benefit_premiums -> premium_key;
+
+            IF premium_obj IS NULL OR jsonb_typeof(premium_obj) != 'object'
+            OR premium_key IN ('totalMonthlyPremiums', 'annualPremium') THEN
+            CONTINUE;
+            END IF;
+
+            IF (includes_param IS NULL OR premium_key = ANY(includes_param))
+            AND (excludes_param IS NULL OR NOT (premium_key = ANY(excludes_param))) THEN
+            IF premium_obj ? 'single' OR premium_obj ? 'couple' OR premium_obj ? 'family' THEN
+            FOR rate_type IN SELECT unnest(rate_types)
+                                                                   LOOP
+                                                            rate_obj := premium_obj -> rate_type;
+            IF rate_obj IS NOT NULL AND jsonb_typeof(rate_obj) = 'object' THEN
+            premium_value := COALESCE((rate_obj ->> 'premium')::NUMERIC, 0);
+            type_rate_map := jsonb_set(
+            type_rate_map,
+            ARRAY[rate_type],
+            to_jsonb(COALESCE((type_rate_map ->> rate_type)::NUMERIC, 0) + premium_value)
+            );
+            END IF;
+            END LOOP;
+            ELSE
+            premium_value := COALESCE((premium_obj ->> 'premium')::NUMERIC, 0);
+            type_rate_map := jsonb_set(
+            type_rate_map,
+            ARRAY['shared'],
+            to_jsonb(COALESCE((type_rate_map ->> 'shared')::NUMERIC, 0) + premium_value)
+            );
+            END IF;
+            END IF;
+            END LOOP;
+            END;
+            END IF;
+
+            shared_amount := COALESCE((type_rate_map ->> 'shared')::NUMERIC, 0) / number_of_employees_param;
+
+            FOR i IN 1..array_length(rate_types, 1)
+            LOOP
+            rate_type := rate_types[i];
+            rate_name := rate_display[i];
+            total_premium := COALESCE((type_rate_map ->> rate_type)::NUMERIC, 0) + shared_amount;
+            formatted_premium := sandf.fn_format_currency_with_symbol_java_style(total_premium);
+
+            IF NOT benefit_map ? rate_type THEN
+            benefit_map := benefit_map || jsonb_build_object(
+            rate_type,
+            jsonb_build_object(
+            'name', rate_name,
+            'key', rate_type,
+            'values', '{}'::jsonb
+            )
+            );
+            END IF;
+
+            benefit_map := jsonb_set(
+            benefit_map,
+            ARRAY[rate_type, 'values', carrier_name],
+            to_jsonb(formatted_premium)
+            );
+            END LOOP;
+            END IF;
+            END LOOP;
+
+            FOR rate_type IN SELECT unnest(rate_types)
+                                        LOOP
+                                 IF benefit_map ? rate_type THEN
+            benefit_obj := benefit_map -> rate_type;
+            benefits_array := benefits_array || jsonb_build_array(benefit_obj);
+            END IF;
+            END LOOP;
+
+            section_obj := jsonb_build_object(
+            'name', 'Rates Per Employee',
+            'id', 'ratesPerEmployee',
+            'benefits', benefits_array
+            );
+            sections_array := sections_array || jsonb_build_array(section_obj);
+
+            RETURN jsonb_build_object(
+                    'carriers', carriers_array,
+                    'sections', sections_array
+                   );
+            END;
+            $$;
+        </sql>
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION fn_get_renewal_charges_and_targeted_claims_v2(
+            target_plan_uuid UUID
+            )
+            RETURNS JSON
+            LANGUAGE plpgsql
+            AS $$
+
+            DECLARE
+            v_plan_id INTEGER;
+            v_employee_class_id INTEGER;
+            quote_record RECORD;
+            quote_json JSONB;
+            carrier_name TEXT;
+            ehc_prem NUMERIC := 0;
+            ehc_vol NUMERIC := 0;
+            dental_prem NUMERIC := 0;
+            dental_vol NUMERIC := 0;
+            ehc_avg NUMERIC := 0;
+            dental_avg NUMERIC := 0;
+            trend_ehc NUMERIC;
+            ibnr_ehc NUMERIC;
+            tlr_ehc NUMERIC;
+            ibnr_dental NUMERIC;
+            tlr_dental NUMERIC;
+            amount NUMERIC := 0;
+            renewal_percent NUMERIC := 0;
+            renewal_percent_str TEXT;
+            carrier_list TEXT[] := '{}';
+            section_list JSONB := '[]'::JSONB;
+            renewal_section_list JSONB := '[]'::JSONB;
+            x RECORD;
+            -- Variables to track if data is present
+            trend_ehc_text TEXT;
+            ibnr_ehc_text TEXT;
+            tlr_ehc_text TEXT;
+            ibnr_dental_text TEXT;
+            tlr_dental_text TEXT;
+            amount_text TEXT;
+            BEGIN
+            -- Get plan_id
+            SELECT p.plan_id INTO v_plan_id
+            FROM sandf.plan p
+            WHERE p.plan_uuid = target_plan_uuid
+            ORDER BY p.plan_id ASC
+                LIMIT 1;
+            IF v_plan_id IS NULL THEN
+            RETURN jsonb_build_object('carriers', ARRAY[]::TEXT[], 'sections', '[]'::JSONB);
+            END IF;
+            -- Get first RTQ employee_class_id
+            SELECT employee_class_id INTO v_employee_class_id
+            FROM sandf.employee_class
+            WHERE plan_id = v_plan_id AND rtq_set_flag = TRUE
+            ORDER BY employee_class_id ASC
+                LIMIT 1;
+            IF v_employee_class_id IS NULL THEN
+            RETURN jsonb_build_object('carriers', ARRAY[]::TEXT[], 'sections', '[]'::JSONB);
+            END IF;
+            FOR quote_record IN
+            SELECT * FROM sandf.employee_class_quote
+            WHERE employee_class_id = v_employee_class_id
+            ORDER BY employee_class_quote_id ASC
+                LOOP
+            quote_json := quote_record.formatted_quote_details::jsonb;
+            -- Get carrier name
+            SELECT c.description INTO carrier_name
+            FROM sandf.quote q
+                     JOIN sandf.carrier c ON q.carrier_id = c.carrier_id
+            WHERE q.quote_id = quote_record.quote_id;
+            carrier_list := array_append(carrier_list, carrier_name);
+            -- Reset totals
+            ehc_prem := 0;
+            ehc_vol := 0;
+            dental_prem := 0;
+            dental_vol := 0;
+            -- Extract rating factors - check for null/empty and set to dash
+            trend_ehc_text := quote_json #>> '{benefitPremiums,ratingFactors,extendedHealthRatingFactors,pooling}';
+            IF trend_ehc_text IS NULL OR trend_ehc_text = '' OR trend_ehc_text = '0' THEN
+            trend_ehc := NULL;
+            ELSE
+            trend_ehc := (regexp_replace(trend_ehc_text, '[^0-9\.]', '', 'g'))::NUMERIC;
+            END IF;
+            ibnr_ehc_text := quote_json #>> '{benefitPremiums,ratingFactors,extendedHealthRatingFactors,ibnr}';
+            IF ibnr_ehc_text IS NULL OR ibnr_ehc_text = '' OR ibnr_ehc_text = '0' THEN
+            ibnr_ehc := NULL;
+            ELSE
+            ibnr_ehc := (regexp_replace(ibnr_ehc_text, '[^0-9\.]', '', 'g'))::NUMERIC;
+            END IF;
+            tlr_ehc_text := quote_json #>> '{benefitPremiums,ratingFactors,extendedHealthRatingFactors,targetLossRatio}';
+            IF tlr_ehc_text IS NULL OR tlr_ehc_text = '' OR tlr_ehc_text = '0' THEN
+            tlr_ehc := NULL;
+            ELSE
+            tlr_ehc := (regexp_replace(tlr_ehc_text, '[^0-9\.]', '', 'g'))::NUMERIC;
+            tlr_ehc := 100 - tlr_ehc;
+            END IF;
+            ibnr_dental_text := quote_json #>> '{benefitPremiums,ratingFactors,dentalRatingFactors,ibnr}';
+            IF ibnr_dental_text IS NULL OR ibnr_dental_text = '' OR ibnr_dental_text = '0' THEN
+            ibnr_dental := NULL;
+            ELSE
+            ibnr_dental := (regexp_replace(ibnr_dental_text, '[^0-9\.]', '', 'g'))::NUMERIC;
+            END IF;
+            tlr_dental_text := quote_json #>> '{benefitPremiums,ratingFactors,dentalRatingFactors,targetLossRatio}';
+            IF tlr_dental_text IS NULL OR tlr_dental_text = '' OR tlr_dental_text = '0' THEN
+            tlr_dental := NULL;
+            ELSE
+            tlr_dental := (regexp_replace(tlr_dental_text, '[^0-9\.]', '', 'g'))::NUMERIC;
+            tlr_dental := 100 - tlr_dental;
+            END IF;
+            -- Sum EHC volumes and premiums
+            FOR x IN SELECT * FROM jsonb_each(quote_json #> '{benefitPremiums,extendedHealthPremium}')
+                                       LOOP
+                ehc_vol := ehc_vol + COALESCE((x.value ->> 'volume')::NUMERIC, 0);
+            ehc_prem := ehc_prem + COALESCE((x.value ->> 'premium')::NUMERIC, 0);
+            END LOOP;
+            -- Sum Dental volumes and premiums
+            FOR x IN SELECT * FROM jsonb_each(quote_json #> '{benefitPremiums,dentalCarePremium}')
+                                       LOOP
+                dental_vol := dental_vol + COALESCE((x.value ->> 'volume')::NUMERIC, 0);
+            dental_prem := dental_prem + COALESCE((x.value ->> 'premium')::NUMERIC, 0);
+            END LOOP;
+            -- Calculate average premiums per unit volume, monthly * 12
+            IF ehc_vol > 0 THEN
+            ehc_avg := (ehc_prem / ehc_vol) * 12;
+            ELSE
+            ehc_avg := 0;
+            END IF;
+            IF dental_vol > 0 THEN
+            dental_avg := (dental_prem / dental_vol) * 12;
+            ELSE
+            dental_avg := 0;
+            END IF;
+            -- Calculate targetClaimsValue applying renewal charges
+            -- Check if any required values are null
+            IF trend_ehc IS NULL OR ibnr_ehc IS NULL OR tlr_ehc IS NULL OR
+            ibnr_dental IS NULL OR tlr_dental IS NULL OR
+            (ehc_avg = 0 AND dental_avg = 0) THEN
+            amount_text := '-';
+            ELSE
+            amount :=
+            (ehc_avg * (1 - (trend_ehc / 100)) * (1 - (ibnr_ehc / 100)) * (1 - (tlr_ehc / 100))) +
+            (dental_avg * (1 - (ibnr_dental / 100)) * (1 - (tlr_dental / 100)));
+            amount_text := ROUND(amount::NUMERIC, 2)::TEXT;
+            END IF;
+            section_list := section_list || jsonb_build_object('amount', amount_text);
+            -- Calculate renewal charge percentage and ceil to one decimal
+            IF amount_text = '-' OR (ehc_avg + dental_avg) = 0 THEN
+            renewal_percent_str := '-';
+            ELSE
+            renewal_percent := (1 - (amount / (ehc_avg + dental_avg))) * 100;
+            renewal_percent_str := TO_CHAR(CEIL(renewal_percent * 10) / 10, 'FM999990.0') || '%';
+            END IF;
+            -- Append renewal charge
+            renewal_section_list := renewal_section_list || jsonb_build_object(
+            'renewalCharge', renewal_percent_str
+            );
+            END LOOP;
+            RETURN jsonb_build_object(
+                    'targetedClaims', jsonb_build_object(
+                            'carriers', carrier_list,
+                            'sections', section_list
+                                      ),
+                    'renewalCharges', jsonb_build_object(
+                            'carriers', carrier_list,
+                            'sections', renewal_section_list
+                                      )
+                   );
+            END;
+            $$;
+        </sql>
+    </changeSet>
+    <changeSet author="Ajay (generated)" id="728671691900-12">
+        <sql splitStatements="false">
+            CREATE OR REPLACE FUNCTION fn_get_rates_per_ee_report_data_v3(
+            plan_uuid_param TEXT,
+            number_of_employees_param INTEGER,
+            includes_param TEXT[],
+            excludes_param TEXT[]
+            )
+            RETURNS JSONB
+            LANGUAGE plpgsql
+            AS $$
+            DECLARE
+            benefit_premiums_key TEXT := 'benefitPremiums';
+            rtq_name TEXT := 'RTQ';
+            quote_record RECORD;
+            benefit_premiums JSONB;
+            fields JSONB;
+            field_item JSONB;
+            carriers_array JSONB := '[]'::jsonb;
+            sections_array JSONB := '[]'::jsonb;
+            carrier_name TEXT;
+            group_name TEXT;
+            rate_types TEXT[] := ARRAY['single', 'couple', 'family'];
+            rate_display TEXT[] := ARRAY['Single', 'Couple', 'Family'];
+            type_rate_map JSONB := '{}'::jsonb;
+            shared_amount NUMERIC := 0;
+            total_premium NUMERIC;
+            formatted_premium TEXT;
+            benefit_obj JSONB;
+            section_obj JSONB;
+            benefits_array JSONB := '[]'::jsonb;
+            i INT;
+            rate_type TEXT;
+            rate_name TEXT;
+            benefit_map JSONB := '{}'::jsonb;
+            benefit_key_item TEXT;
+            BEGIN
+            FOR quote_record IN
+            SELECT ecq.formatted_quote_details,
+            c.description AS carrier_description
+            FROM sandf.plan p
+            JOIN sandf.quote q ON q.plan_id = p.plan_id
+            JOIN sandf.carrier c ON c.carrier_id = q.carrier_id
+            JOIN sandf.employee_class_quote ecq ON q.quote_id = ecq.quote_id
+            JOIN sandf.employee_class ec ON ecq.employee_class_id = ec.employee_class_id
+            WHERE p.plan_uuid = plan_uuid_param::uuid
+            AND ec.name = 'RTQ'
+            AND ecq.formatted_quote_details IS NOT NULL
+            AND ecq.formatted_quote_details != '{}'::jsonb
+            LOOP
+            carrier_name := quote_record.carrier_description;
+
+            IF NOT carriers_array ? carrier_name THEN
+            carriers_array := carriers_array || jsonb_build_array(carrier_name);
+            END IF;
+
+            benefit_premiums := quote_record.formatted_quote_details -> benefit_premiums_key;
+
+            IF benefit_premiums IS NOT NULL AND jsonb_typeof(benefit_premiums) = 'object' THEN
+            type_rate_map := '{"single": 0, "couple": 0, "family": 0, "shared": 0}'::jsonb;
+
+            fields := benefit_premiums -> 'fields';
+            IF fields IS NOT NULL AND jsonb_typeof(fields) = 'array' THEN
+            FOR field_item IN SELECT jsonb_array_elements(fields)
+            LOOP
+            group_name := field_item ->> 'groupName';
+            IF group_name IS NULL THEN
+            group_name := field_item ->> 'name';
+            END IF;
+
+            IF (includes_param IS NULL OR group_name = ANY(includes_param))
+            AND (excludes_param IS NULL OR NOT (group_name = ANY(excludes_param))) THEN
+            type_rate_map := sandf.fn_update_type_rate_map_v2(field_item, type_rate_map, rate_types);
+            END IF;
+            END LOOP;
+            ELSE
+            DECLARE
+            premium_key TEXT;
+            premium_obj JSONB;
+            rate_obj JSONB;
+            premium_value NUMERIC;
+            premium_text TEXT;
+            BEGIN
+            FOR premium_key IN SELECT jsonb_object_keys(benefit_premiums)
+            LOOP
+            premium_obj := benefit_premiums -> premium_key;
+
+            IF premium_obj IS NULL OR jsonb_typeof(premium_obj) != 'object'
+            OR premium_key IN ('totalMonthlyPremiums', 'annualPremium') THEN
+            CONTINUE;
+            END IF;
+
+            IF (includes_param IS NULL OR premium_key = ANY(includes_param))
+            AND (excludes_param IS NULL OR NOT (premium_key = ANY(excludes_param))) THEN
+            IF premium_obj ? 'single' OR premium_obj ? 'couple' OR premium_obj ? 'family' THEN
+            FOR rate_type IN SELECT unnest(rate_types)
+            LOOP
+            rate_obj := premium_obj -> rate_type;
+            IF rate_obj IS NOT NULL AND jsonb_typeof(rate_obj) = 'object' THEN
+            premium_text := rate_obj ->> 'premium';
+            IF premium_text IS NULL OR premium_text = '' THEN
+            premium_value := 0;
+            ELSE
+            premium_value := premium_text::NUMERIC;
+            END IF;
+
+            type_rate_map := jsonb_set(
+            type_rate_map,
+            ARRAY[rate_type],
+            to_jsonb(COALESCE((type_rate_map ->> rate_type)::NUMERIC, 0) + premium_value)
+            );
+            END IF;
+            END LOOP;
+            ELSE
+            premium_text := premium_obj ->> 'premium';
+            IF premium_text IS NULL OR premium_text = '' THEN
+            premium_value := 0;
+            ELSE
+            premium_value := premium_text::NUMERIC;
+            END IF;
+
+            type_rate_map := jsonb_set(
+            type_rate_map,
+            ARRAY['shared'],
+            to_jsonb(COALESCE((type_rate_map ->> 'shared')::NUMERIC, 0) + premium_value)
+            );
+            END IF;
+            END IF;
+            END LOOP;
+            END;
+            END IF;
+
+            shared_amount := COALESCE((type_rate_map ->> 'shared')::NUMERIC, 0) / number_of_employees_param;
+
+            FOR i IN 1..array_length(rate_types, 1)
+            LOOP
+            rate_type := rate_types[i];
+            rate_name := rate_display[i];
+            total_premium := COALESCE((type_rate_map ->> rate_type)::NUMERIC, 0) + shared_amount;
+            formatted_premium := sandf.fn_format_currency_with_symbol_java_style(total_premium);
+
+            IF NOT benefit_map ? rate_type THEN
+            benefit_map := benefit_map || jsonb_build_object(
+            rate_type,
+            jsonb_build_object(
+            'name', rate_name,
+            'key', rate_type,
+            'values', '{}'::jsonb
+            )
+            );
+            END IF;
+
+            benefit_map := jsonb_set(
+            benefit_map,
+            ARRAY[rate_type, 'values', carrier_name],
+            to_jsonb(formatted_premium)
+            );
+            END LOOP;
+            END IF;
+            END LOOP;
+
+            FOR rate_type IN SELECT unnest(rate_types)
+            LOOP
+            IF benefit_map ? rate_type THEN
+            benefit_obj := benefit_map -> rate_type;
+            benefits_array := benefits_array || jsonb_build_array(benefit_obj);
+            END IF;
+            END LOOP;
+
+            section_obj := jsonb_build_object(
+            'name', 'Rates Per Employee',
+            'id', 'ratesPerEmployee',
+            'benefits', benefits_array
+            );
+            sections_array := sections_array || jsonb_build_array(section_obj);
+
+            RETURN jsonb_build_object(
+            'carriers', carriers_array,
+            'sections', sections_array
+            );
+            END;
+            $$;
+        </sql>
+
+    </changeSet>
+</databaseChangeLog>
+
+
+

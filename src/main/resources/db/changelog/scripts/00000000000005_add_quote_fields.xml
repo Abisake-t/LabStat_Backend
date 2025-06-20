@@ -1,0 +1,133 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="728671691895-35">
+        <addColumn tableName="quote">
+            <column name="plan_count" type="INTEGER"/>
+            <column name="class_count" type="INTEGER"/>
+        </addColumn>
+        <addColumn tableName="audit_log_quote">
+            <column name="plan_count" type="INTEGER"/>
+            <column name="class_count" type="INTEGER"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-36">
+        <createTable tableName="quote_inference">
+            <column name="quote_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="inference_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey tableName="quote_inference" columnNames="quote_id,inference_id" constraintName="pk_quote_inference"/>
+
+        <addForeignKeyConstraint
+                baseTableName="quote_inference"
+                baseColumnNames="quote_id"
+                referencedTableName="quote"
+                referencedColumnNames="quote_id"
+                constraintName="fk_quote_inference_quote"
+                onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint
+                baseTableName="quote_inference"
+                baseColumnNames="inference_id"
+                referencedTableName="inference"
+                referencedColumnNames="inference_id"
+                constraintName="fk_quote_inference_inference"
+                onDelete="CASCADE"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-37">
+        <dropColumn tableName="quote">
+            <column name="inference_id" />
+        </dropColumn>
+        <dropColumn tableName="audit_log_quote">
+            <column name="inference_id" />
+        </dropColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-38">
+        <addColumn tableName="inference">
+            <column name="type" type="VARCHAR(255)"/>
+        </addColumn>
+        <addColumn tableName="audit_log_inference">
+            <column name="type" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-39">
+        <createTable tableName="audit_log_quote_inference">
+            <column name="quote_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_quote_inference_pkey"/>
+            </column>
+            <column name="inference_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_quote_inference_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_quote_inference_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-40">
+        <addColumn tableName="quote">
+            <column name="analysis_complete" type="BOOLEAN"/>
+        </addColumn>
+        <addColumn tableName="audit_log_quote">
+            <column name="analysis_complete" type="BOOLEAN"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-41">
+        <renameColumn tableName="plan" newColumnName="rtq"  oldColumnName="plan_details"/>
+        <renameColumn tableName="audit_log_plan" newColumnName="rtq"  oldColumnName="plan_details"/>
+        <renameColumn tableName="quote" newColumnName="quote_details"  oldColumnName="plan_details"/>
+        <renameColumn tableName="audit_log_quote" newColumnName="quote_details"  oldColumnName="plan_details"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-42">
+        <createTable tableName="audit_log_json_schema">
+            <column name="json_schema_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_json_schem_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_json_schem_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="last_modified_by" type="VARCHAR(255)"/>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="json_schema_uuid" type="UUID"/>
+            <column name="schema" type="JSONB" />
+            <column name="name" type="VARCHAR(255)"/>
+        </createTable>
+        <createTable tableName="json_schema">
+            <column autoIncrement="true" name="json_schema_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="json_schema_pkey"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="json_schema_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="schema" type="JSONB" >
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addUniqueConstraint columnNames="json_schema_uuid" constraintName="uk_json_schema_uuid" tableName="json_schema"/>
+        <addForeignKeyConstraint baseColumnNames="revision_id" baseTableName="audit_log_json_schema" constraintName="fk_audit_log_json_schema_revision_id" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="audit_log_revision_id" referencedTableName="audit_log_revision" validate="true"/>
+    </changeSet>
+</databaseChangeLog>

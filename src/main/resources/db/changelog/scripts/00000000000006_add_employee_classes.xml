@@ -1,0 +1,105 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="728671691895-43">
+        <createTable tableName="audit_log_employee_class">
+            <column name="employee_class_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_employee_class_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_employee_class_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="last_modified_by" type="VARCHAR(255)"/>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="employee_class_uuid" type="UUID"/>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="friendly" type="VARCHAR(255)"/>
+            <column name="display_order" type="INTEGER"/>
+            <column name="status" type="VARCHAR(255)"/>
+            <column name="exception_details" type="TEXT"/>
+            <column name="quote_id" type="BIGINT"/>
+            <column name="quote_details" type="JSONB"/>
+        </createTable>
+        <createTable tableName="employee_class">
+            <column autoIncrement="true" name="employee_class_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="employee_class_pkey"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="employee_class_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="friendly" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="display_order" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(255)"/>
+            <column name="exception_details" type="TEXT"/>
+            <column name="quote_id" type="BIGINT"/>
+            <column name="quote_details" type="JSONB"/>
+        </createTable>
+        <addUniqueConstraint columnNames="employee_class_uuid" constraintName="uk_employee_class_uuid" tableName="employee_class"/>
+        <addForeignKeyConstraint baseColumnNames="revision_id" baseTableName="audit_log_employee_class" constraintName="fk_audit_log_employee_class_revision_id" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="audit_log_revision_id" referencedTableName="audit_log_revision" validate="true"/>
+        <addForeignKeyConstraint baseColumnNames="quote_id" baseTableName="employee_class" constraintName="fk_employee_class_quote_id" deferrable="false" initiallyDeferred="false" onDelete="CASCADE" onUpdate="CASCADE" referencedColumnNames="quote_id" referencedTableName="quote" validate="true"/>
+    </changeSet>
+
+    <changeSet author="Ben (generated)" id="728671691895-44">
+        <createTable tableName="employee_class_inference">
+            <column name="employee_class_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="inference_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <addPrimaryKey tableName="employee_class_inference" columnNames="employee_class_id,inference_id" constraintName="pk_employee_class_inference"/>
+
+        <addForeignKeyConstraint
+                baseTableName="employee_class_inference"
+                baseColumnNames="employee_class_id"
+                referencedTableName="employee_class"
+                referencedColumnNames="employee_class_id"
+                constraintName="fk_employee_class_inference_quote"
+                onDelete="CASCADE"/>
+
+        <addForeignKeyConstraint
+                baseTableName="employee_class_inference"
+                baseColumnNames="inference_id"
+                referencedTableName="inference"
+                referencedColumnNames="inference_id"
+                constraintName="fk_employee_class_inference_inference"
+                onDelete="CASCADE"/>
+        <createTable tableName="audit_log_employee_class_inference">
+            <column name="employee_class_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_employee_class_inference_pkey"/>
+            </column>
+            <column name="inference_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_employee_class_inference_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_employee_class_inference_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

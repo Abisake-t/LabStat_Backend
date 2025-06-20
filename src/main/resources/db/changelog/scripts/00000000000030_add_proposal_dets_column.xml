@@ -1,0 +1,39 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="728671691895-97">
+        <addColumn tableName="proposal">
+            <column name="proposal_details" type="JSONB"/>
+        </addColumn>
+        <addColumn tableName="audit_log_proposal">
+            <column name="proposal_details" type="JSONB"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-98">
+        <sql>
+            UPDATE proposal p
+            SET proposal_details = jsonb_build_object(
+                'carrierInformation', jsonb_build_object(
+                'currentCarrier', c.details -> 'currentCarrier',
+                'howLongWithCurrentCarrier', c.details -> 'howLongWithCurrentCarrier',
+                'previousCarrierIfLessThan3Years', c.details -> 'previousCarrierIfLessThan3Years'
+            ),
+            'quoteDetails', jsonb_build_object(
+                'whyIsQuoteRequested', c.details -> 'whyIsQuoteRequested',
+                'wcb', c.details -> 'wcb',
+                'disabledEmployees', c.details -> 'disabledEmployees',
+                'stopLossAmount', c.details -> 'stopLossAmount',
+                'anyClaimsOverStopLoss', c.details -> 'anyClaimsOverStopLoss',
+                'commission', c.details -> 'commission',
+                'ratesBlended', c.details -> 'ratesBlended'
+            )
+            )
+            FROM customer c
+            WHERE p.customer_id = c.customer_id;
+        </sql>
+    </changeSet>
+</databaseChangeLog>
+
+
+

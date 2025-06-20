@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:jsonschema:premiums",
+  "type": "object",
+  "properties": {
+    "deviations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "primaryPremiums": {
+      "type": "object",
+      "properties": {
+        "lifeInsurance": {
+          "type": "object",
+          "$ref": "#/$defs/PremiumRow"
+        },
+        "accidentalDeathAndDismemberment": {
+          "type": "object",
+          "$ref": "#/$defs/PremiumRow"
+        },
+        "dependentLife": {
+          "type": "object",
+          "$ref": "#/$defs/PremiumRow"
+        },
+        "longTermDisability": {
+          "type": "object",
+          "$ref": "#/$defs/PremiumRow"
+        },
+        "extendedHealth": {
+          "type": "object",
+          "$ref": "#/$defs/PremiumRowGroup"
+        },
+        "dentalCare": {
+          "type": "object",
+          "$ref": "#/$defs/PremiumRowGroup"
+        },
+        "criticalIllness": {
+          "type": "object",
+          "$ref": "#/$defs/PremiumRow"
+        },
+        "employeeAssistance": {
+          "type": "object",
+          "$ref": "#/$defs/PremiumRow"
+        },
+        "totalMonthlyPremiums": {
+          "type": "number"
+        },
+        "annualPremium": {
+          "type": "number"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "PremiumRow": {
+      "type": "object",
+      "properties": {
+        "volume": {
+          "type": "integer"
+        },
+        "rate": {
+          "type": "number"
+        },
+        "premium": {
+          "type": "number"
+        }
+      },
+      "required": ["volume", "rate", "premium"]
+    },
+    "PremiumRowGroup": {
+      "type": "object",
+      "properties": {
+        "single": {
+          "type": "object",
+          "$ref": "#/$defs/PremiumRow"
+        },
+        "couple": {
+          "type": "object",
+          "$ref": "#/$defs/PremiumRow"
+        },
+        "family": {
+          "type": "object",
+          "$ref": "#/$defs/PremiumRow"
+        }
+      },
+      "required": ["single", "couple", "family"]
+    }
+  },
+  "required": ["deviations", "primaryPremiums"]
+}

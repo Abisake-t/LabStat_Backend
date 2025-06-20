@@ -1,0 +1,76 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="728671691895-80">
+        <sql splitStatements="false" endDelimiter=";">
+            CREATE OR REPLACE FUNCTION jsonb_copy_node(
+            src jsonb,
+            dest jsonb,
+            key text
+            )
+            RETURNS jsonb
+            LANGUAGE plpgsql
+            AS $$
+            DECLARE
+            src_val jsonb;
+            BEGIN
+            -- Example logic: copy the value of key from src into dest
+            src_val := src -> key;
+            RETURN dest || jsonb_build_object(key, src_val);
+            END;
+            $$;
+        </sql>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-81">
+        <sql splitStatements="false" endDelimiter=";">
+            CREATE OR REPLACE FUNCTION jsonb_merge(
+            original jsonb,
+            updates jsonb
+            )
+            RETURNS jsonb
+            LANGUAGE 'plpgsql'
+            COST 100
+            VOLATILE PARALLEL UNSAFE
+            AS $BODY$
+            DECLARE
+            k text;
+            update_val jsonb;
+            original_val jsonb;
+            BEGIN
+            -- If original is NULL, nothing to update – return NULL.
+            IF original IS NULL THEN
+            RETURN NULL;
+            ELSIF updates IS NULL THEN
+            RETURN original;
+            END IF;
+
+            -- Loop through each key/value pair in the updates object.
+            FOR k, update_val IN
+            SELECT j.key, j.value
+            FROM jsonb_each(updates) AS j
+            LOOP
+            -- Only update if the key exists in the original.
+            IF original ? k THEN
+            original_val := original -> k;
+            IF jsonb_typeof(original_val) = 'object'
+            AND jsonb_typeof(update_val) = 'object' THEN
+            -- Recursively merge nested objects.
+            original := original
+            || jsonb_build_object(k, jsonb_merge(original_val, update_val));
+            ELSE
+            -- Overwrite the value.
+            original := original || jsonb_build_object(k, update_val);
+            END IF;
+            END IF;
+            END LOOP;
+
+            RETURN original;
+            END;
+            $BODY$;
+        </sql>
+    </changeSet>
+</databaseChangeLog>
+
+
+

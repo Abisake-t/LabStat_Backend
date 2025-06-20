@@ -1,0 +1,114 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend-service-depl
+  labels:
+    app: backend-service
+spec:
+  selector:
+    matchLabels:
+      app: backend-service
+  template:
+    metadata:
+      labels:
+        app: backend-service
+    spec:
+      nodeSelector:
+        subnet-type: private
+      serviceAccountName: sandf-backend-sa
+      imagePullSecrets:
+        - name: aws-ecr-secret
+      containers:
+        - name: backend-service
+          image: sandf-backend
+          ports:
+            - containerPort: 9100
+          resources:
+            requests:
+              memory: "512Mi"
+            limits:
+              memory: "1024Mi"
+          readinessProbe:
+            httpGet:
+              httpHeaders:
+                - name: Host
+                  value: backend-service-srv.s-and-f.svc.cluster.local
+              path: /api/sandf/actuator/health
+              port: 9100
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 9100
+            initialDelaySeconds: 60
+            periodSeconds: 30
+          env:
+            - name: TZ
+              value: "America/New_York"
+            - name: AWS_REGION
+              value: us-east-1
+            - name: SPRING_PROFILES_ACTIVE
+              valueFrom:
+                secretKeyRef:
+                  key: spring-profile
+                  name: spring-profile
+            - name: SPRING_DATASOURCE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-user-pass-secret
+                  key: username
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-user-pass-secret
+                  key: password
+            - name: SPRING_RABBITMQ_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-user-pass-secret
+                  key: username
+            - name: SPRING_RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: rabbitmq-user-pass-secret
+                  key: password
+            - name: KEYCLOAK_SWAGGER_AUTH_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-id-secret
+                  key: swagger-client-id
+            - name: KEYCLOAK_ADMIN_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-admin-secret
+                  key: admin-client-id
+            - name: KEYCLOAK_ADMIN_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-admin-secret
+                  key: admin-client-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend-service-srv
+  labels:
+    app: backend-service
+spec:
+  selector:
+    app: backend-service
+  type: ClusterIP
+  ports:
+    - name: backend-port
+      protocol: TCP
+      port: 9100
+      targetPort: 9100
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::514329541303:role/sandf-backend-role
+  labels:
+    app.kubernetes.io/managed-by: eksctl
+  name: sandf-backend-sa

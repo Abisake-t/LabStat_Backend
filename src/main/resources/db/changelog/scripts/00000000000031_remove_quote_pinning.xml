@@ -1,0 +1,30 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="728671691895-99">
+        <dropColumn tableName="quote">
+            <column name="is_pinned" />
+        </dropColumn>
+        <dropColumn tableName="audit_log_quote">
+            <column name="is_pinned" />
+        </dropColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691896-01">
+        <dropColumn tableName="quote">
+            <column name="display_order" />
+        </dropColumn>
+        <dropColumn tableName="audit_log_quote">
+            <column name="display_order" />
+        </dropColumn>
+        <dropColumn tableName="plan">
+            <column name="quote_sort_order" />
+        </dropColumn>
+        <dropColumn tableName="audit_log_plan">
+            <column name="quote_sort_order" />
+        </dropColumn>
+    </changeSet>
+</databaseChangeLog>
+
+
+

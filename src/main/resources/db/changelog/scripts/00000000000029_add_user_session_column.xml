@@ -1,0 +1,24 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="728671691895-95">
+        <addColumn tableName="users">
+            <column name="session" type="JSONB"/>
+        </addColumn>
+        <addColumn tableName="audit_log_users">
+            <column name="session" type="JSONB"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-96">
+        <addColumn tableName="users">
+            <column name="preferences" type="JSONB"/>
+        </addColumn>
+        <addColumn tableName="audit_log_users">
+            <column name="preferences" type="JSONB"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>
+
+
+

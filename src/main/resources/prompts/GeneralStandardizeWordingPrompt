@@ -1,0 +1,286 @@
+Now please format the responseSchema data using the guidelines.
+
+1. Format the responseSchema data according to provided formatting guidelines.
+2. Retain data as-is if it cannot be formatted to match the guidelines.
+3. Leave blank fields blank
+4. If unsure about any formatting, please revisit the OCR text to confirm your choice.
+________________________________________
+
+Formatting Guidelines:
+
+GENERAL FORMATTING GUIDELINES (ANY NUMBER MAY BE USED IN PLACE OF EXAMPLES)
+
+-------------------------------------------------------------------
+
+For dental recall apply the following formats
+
+Fields:
+	dental.dentalRecall
+
+Formats:
+"[Number] times per year" (e.g., "2 times per year")
+"[Number] months" (e.g., "6 months")
+
+------------------------------------------------------------------
+
+For benefit maximums apply the following formats
+
+Fields:
+	dependentLife.child
+	dependentLife.spouse
+	criticalIllness.amountCI
+	dental.basicDentalMaximum
+	dental.basicAndMajorDentalMaximum
+	dental.orthodonticLifetimeMaximum
+	extendedHealth.paramedicalMaximum
+	longTermDisability.benefitMaximumLTD
+	shortTermDisability.benefitMaximumSTD
+	longTermDisability.nonEvidenceMaximumLTD
+	extendedHealth.psychologistOrSpeechTherapist
+	prescriptionDrugs.prescriptionMaximum
+
+Formats:
+"$[Number]" (e.g., "$2,500")
+"unlimited"
+
+------------------------------------------------------------------
+
+For co-insuance apply the following formats
+
+Fields:
+	dental.basicCoInsurance
+	dental.majorCoInsurance
+	dental.orthodonticCoInsurance
+
+Formats:
+"[Number]%" (e.g., "80%")
+
+------------------------------------------------------------------
+
+For Prescription Drug Co-Insurance apply the following formats
+
+Fields:
+prescriptionDrugs.prescriptionDrugCoInsurance
+
+**This field should only be used for prescription drug co-insuance
+
+Formats:
+"[Number]%" (e.g., "80%")
+"[Number]%/[Number]%" (e.g., "100%/50%") (use when co-insurance is different across drug types)
+
+------------------------------------------------------------------
+
+For General Health Co-Insurance apply the following formats
+
+Fields:
+extendedHealth.coInsuranceEHC
+
+**This field should be used for general extended health co-insurance and not prescription drugs or dental
+
+Formats:
+"[Number]%" (e.g., "80%")
+"[Number]%/[Number]%" (e.g., "100%/50%") (Use when two extended health co-insurances are provided)
+
+------------------------------------------------------------------
+
+Fields with yes, no, or blank values only
+
+Fields:
+extendedHealth.eyeExams
+longTermDisability.taxable
+employeeAssistance.coverageEA
+extendedHealth.outOfCountryTravel
+healthSpendingAccount.coverageHSA
+extendedHealth.semiPrivateHospital
+shortTermDisability.firstDayHospitalSTD
+
+Values:
+"Yes"
+"No"
+" "
+
+------------------------------------------------------------------
+
+For vision care or hearing aids apply the following formats:
+
+Fields:
+extendedHealth.visionCare
+extendedHealth.hearingAids
+
+Formats:
+"$[Number]/[Number] years" (e.g., "$200/2 years")
+"$[Number]/[Number] months" (e.g., "$200/24 months")
+"$[Number]/[Number] months child, [Number] months adults" (e.g., "$200/12 months child, 24 months adults")
+"Not Covered"
+
+------------------------------------------------------------------
+
+For critical illness coverage the following values are allowed
+
+Fields:
+criticalIllness.coverageCI
+
+Values:
+"Employee Only"
+"Family"
+" "
+
+------------------------------------------------------------------
+
+For termination age fields apply the following formats:
+
+Fields:
+dental.terminationAgeDental
+criticalIllness.terminationAgeCI
+extendedHealth.terminationAgeEHC
+lifeInsuranceADAD.terminationAgeADAD
+lifeInsuranceADAD.terminationAgeLife
+longTermDisability.terminationAgeLTD
+shortTermDisability.terminationAgeSTD
+
+Formats:
+"Retirement"
+"Retirement or to age [Number]" (e.g., "Retirement or to age 65")
+
+------------------------------------------------------------------
+
+For life insurance coverage/maximums apply the following formats
+
+Fields:
+lifeInsuranceADAD.coverageLife
+lifeInsuranceADAD.maxiumLife
+lifeInsuranceADAD.maximumADAD
+
+Formats:
+"[Number] times annual earnings" (e.g., "2 times annual earnings")
+"$[Number]" (e.g., "$50,000")
+
+------------------------------------------------------------------
+
+For deductibles apply the following formats
+
+Fields:
+dental.annualDeductibleDental
+prescriptionDrugs.drugDeductible
+extendedHealth.annualDeductibleEHC
+
+Formats:
+"Nil"
+"$[Number]/$[Number]" (e.g., "$25/$50")
+
+------------------------------------------------------------------
+
+For life insurance age reduction apply the following formats
+
+Fields:
+lifeInsuranceADAD.ageReduction
+
+Formats:
+"[Number]% at age [Number]" (e.g., "50% at age 65")
+"[Number]% at age [Number], $[Number] age [Number]" (e.g., "50% at age 65, $5,000 age 70")
+
+------------------------------------------------------------------
+
+For disability coverage apply the following formats
+
+Fields:
+longTermDisability.coverageLTD
+shortTermDisability.coverageSTD:
+
+Formats:
+"[Number]%" (e.g., "66.67%")
+"[Number]% first $[Number], [Number]% balance" (e.g., "67% first $2,000, 50% balance")
+
+------------------------------------------------------------------
+
+For prescription drug reimbursement apply the following values
+
+Fields:
+prescriptionDrugs.reimbursement
+
+Values:
+"Pay Direct"
+"Reimbursement"
+" "
+
+------------------------------------------------------------------
+
+For benefit periods and elimination periods apply the following formats
+
+Fields:
+longTermDisability.benefitPeriod
+longTermDisability.eliminationPeriod
+shortTermDisability.benefitPeriodSTD
+shortTermDisability.eliminationPeriodSTD
+
+Formats:
+"[Number] years" (e.g., "2 years")
+"to age [Number]" (e.g., "to age 65")
+"1-8-17 weeks"
+"[Number] weeks" (e.g., "17 weeks")
+"[Number] days" (e.g., "120 days")
+
+------------------------------------------------------------------
+
+For non-evidence or maximum apply the following values
+
+Fields:
+longTermDisability.quoteToNEMOrMax
+
+Values:
+"NEM"
+"Max"
+" "
+
+------------------------------------------------------------------
+
+For prescription drug type apply the following values
+
+Fields:
+prescriptionDrugs.prescriptionDrugType
+
+Values:
+"Generic"
+"National Formulary"
+"Brand"
+"Generic Enhanced"
+" "
+
+------------------------------------------------------------------
+
+For private duty nursing maximum apply the following formats
+
+Fields:
+extendedHealth.privateDutyNursingMaximum
+
+Formats:
+"$[Number]/year" (e.g., "$10,000/year")
+"$[Number]/[Number] months" (e.g., "$25,000/24 months")
+
+------------------------------------------------------------------
+
+For definition of disability apply the following formats
+
+Fields:
+longTermDisability.definitionOfDisability
+
+Formats:
+"[Number] year own occupation" (e.g., "2 year own occupation")
+"[Number] months own occupation" (e.g., "24 months own occupation")
+"any occupation"
+
+------------------------------------------------------------------
+
+For accident and sickness elimination apply the following formats
+
+Fields:
+shortTermDisability.accidentEliminationSTD
+shortTermDisability.sicknessEliminationSTD
+
+Formats:
+"[Number Position] day" (e.g., "1st day", "8th day")
+
+________________________________________
+Final Output:
+
+Provide the original JSON Object responseSchema with the updated values only.

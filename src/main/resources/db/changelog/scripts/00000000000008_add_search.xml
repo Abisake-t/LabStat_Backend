@@ -1,0 +1,149 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="728671691895-46" runOnChange="false" runAlways="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql splitStatements="false">
+            <![CDATA[
+            CREATE OR REPLACE FUNCTION remove_any_extra_spaces_and_trim(input_text text)
+            RETURNS text
+            LANGUAGE plpgsql
+            AS $$
+            BEGIN
+                RETURN TRIM(
+                    REGEXP_REPLACE(
+                        REGEXP_REPLACE(
+                            REGEXP_REPLACE(input_text, '(,\s*,)+', '', 'g'), -- Replace repeated commas
+                            '\s{2,}', ' ', 'g'                                -- Replace multiple spaces
+                        ),
+                        ',\s*$', ''                                          -- Remove trailing comma
+                    )
+                );
+            END;
+            $$;
+            ]]>
+        </sql>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-47" runOnChange="false" runAlways="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql splitStatements="false">
+            <![CDATA[
+            CREATE OR REPLACE FUNCTION fn_proposal_search(
+                IN fn_search_value VARCHAR(255)
+            )
+            RETURNS SETOF proposal
+            LANGUAGE plpgsql
+            AS $$
+            DECLARE
+                fn_wild_card_value TEXT;
+                fn_exact_value TEXT;
+            BEGIN
+                fn_search_value := remove_any_extra_spaces_and_trim(fn_search_value);
+                fn_wild_card_value := '%' || fn_search_value || '%';
+                fn_exact_value := fn_search_value;
+
+                IF fn_search_value LIKE '%*%' OR fn_search_value LIKE '%\%%' ESCAPE '\' THEN
+                    fn_search_value := replace(fn_search_value, '*', '%');
+                    fn_wild_card_value := fn_search_value;
+                    fn_exact_value := fn_search_value;
+                ELSIF fn_search_value LIKE '%"%' THEN
+                    fn_search_value := replace(fn_search_value, '"', '');
+                    fn_wild_card_value := fn_search_value;
+                    fn_exact_value := fn_search_value;
+                END IF;
+
+                RETURN QUERY
+                SELECT p.* FROM proposal p
+                WHERE proposal_id::text = regexp_replace(fn_exact_value, '\D+', '', 'g')
+                LIMIT 20;
+            END;
+            $$;
+            ]]>
+        </sql>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-48" runOnChange="false" runAlways="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql splitStatements="false">
+            <![CDATA[
+            CREATE OR REPLACE FUNCTION fn_customer_search(
+                IN fn_search_value VARCHAR(255)
+            )
+            RETURNS SETOF customer
+            LANGUAGE plpgsql
+            AS $$
+            DECLARE
+                fn_wild_card_value TEXT;
+                fn_exact_value TEXT;
+            BEGIN
+                fn_search_value := remove_any_extra_spaces_and_trim(fn_search_value);
+                fn_wild_card_value := '%' || fn_search_value || '%';
+                fn_exact_value := fn_search_value;
+
+                IF fn_search_value LIKE '%*%' OR fn_search_value LIKE '%\%%' ESCAPE '\' THEN
+                    fn_search_value := replace(fn_search_value, '*', '%');
+                    fn_wild_card_value := fn_search_value;
+                    fn_exact_value := fn_search_value;
+                ELSIF fn_search_value LIKE '%"%' THEN
+                    fn_search_value := replace(fn_search_value, '"', '');
+                    fn_wild_card_value := fn_search_value;
+                    fn_exact_value := fn_search_value;
+                END IF;
+
+                RETURN QUERY
+                SELECT *
+                FROM customer c
+                WHERE c.name ILIKE fn_wild_card_value
+                   OR c.details->>'agentName' ILIKE fn_wild_card_value
+                   OR c.details->>'address' ILIKE fn_wild_card_value
+                LIMIT 20;
+            END;
+            $$;
+            ]]>
+        </sql>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-50" runOnChange="false" runAlways="false">
+        <validCheckSum>ANY</validCheckSum>
+        <sql splitStatements="false">
+            <![CDATA[
+            CREATE OR REPLACE FUNCTION fn_global_search(
+                IN fn_search_value VARCHAR(255)
+            )
+            RETURNS TABLE (
+                "entityType" varchar(255),
+                "uuid" uuid,
+                "primaryDisplay" varchar(255),
+                "secondaryDisplay" varchar(1000),
+                "thirdDisplay" varchar(255),
+                "status" varchar(255)
+            )
+            LANGUAGE plpgsql
+            AS $$
+            BEGIN
+                RETURN QUERY
+
+                SELECT
+                    'proposal'::varchar(255) AS "entityType",
+                    p.proposal_uuid::uuid AS "uuid",
+                    proposal_id::varchar(255) AS "primaryDisplay",
+                    ''::varchar(255) AS "secondaryDisplay",
+                    ''::varchar(255) AS "thirdDisplay",
+                    ''::varchar(255) AS "status"
+                FROM fn_proposal_search(fn_search_value) p
+
+                UNION ALL
+
+                SELECT
+                    'customer'::varchar(255) AS "entityType",
+                    c.customer_uuid::uuid AS "uuid",
+                    c.name::varchar(255) AS "primaryDisplay",
+                    (c.details->>'address')::varchar(1000) AS "secondaryDisplay",
+                    ('Current Carrier: ' || COALESCE(c.details->>'currentCarrier', 'N/A'))::varchar(255) AS "thirdDisplay",
+                    ''::varchar(255) AS "status"
+                FROM fn_customer_search(fn_search_value) c
+
+                LIMIT 20;
+            END;
+            $$;
+            ]]>
+        </sql>
+    </changeSet>
+</databaseChangeLog>

@@ -1,0 +1,172 @@
+{
+  "type": "object",
+  "properties": {
+    "lifeInsuranceADAD": {
+      "type": "object",
+      "properties": {
+        "show": { "type": "boolean" },
+        "coverageLI": { "type": "string" },
+        "ageReduction": { "type": "string" },
+        "terminationAgeLife": { "type": "string" },
+        "terminationAgeADAD": { "type": "string" }
+      },
+      "required": ["coverageLI", "ageReduction", "terminationAgeLife", "terminationAgeADAD"]
+    },
+    "dependentLife": {
+      "type": "object",
+      "properties": {
+        "show": { "type": "boolean" },
+        "spouse": { "type": "string" },
+        "child": { "type": "string" }
+      },
+      "required": ["spouse", "child"]
+    },
+    "shortTermDisability": {
+      "type": "object",
+      "properties": {
+        "show": { "type": "boolean" },
+        "elimination": { "type": "string" }
+      },
+      "required": ["elimination"]
+    },
+    "longTermDisability": {
+      "type": "object",
+      "properties": {
+        "show": { "type": "boolean" },
+        "coverageLTD": { "type": "string" },
+        "eliminationPeriod": { "type": "string" },
+        "benefitPeriod": { "type": "string" },
+        "benefitMaximumLTD": { "type": "string" },
+        "definitionOfDisability": { "type": "string" },
+        "taxable": { "type": "string" },
+        "quoteToNEMOrMax": { "type": "string" },
+        "terminationAgeLTD": { "type": "string" }
+      },
+      "required": [
+        "coverageLTD",
+        "eliminationPeriod",
+        "benefitPeriod",
+        "benefitMaximumLTD",
+        "definitionOfDisability",
+        "taxable",
+        "quoteToNEMOrMax",
+        "terminationAgeLTD"
+      ]
+    },
+    "extendedHealth": {
+      "type": "object",
+      "properties": {
+        "show": { "type": "boolean" },
+        "annualDeductibleEHC": { "type": "string" },
+        "coInsuranceEHC": { "type": "string" },
+        "paramedicalMaximum": { "type": "string" },
+        "psychologistOrSpeechTherapist": { "type": "string" },
+        "visionCare": { "type": "string" },
+        "eyeExams": { "type": "string" },
+        "privateDutyNursingMaximum": { "type": "string" },
+        "semiPrivateHospital": { "type": "string" },
+        "hearingAids": { "type": "string" },
+        "outOfCountryTravel": { "type": "string" },
+        "terminationAgeEHC": { "type": "string" }
+      },
+      "required": [
+        "annualDeductibleEHC",
+        "coInsuranceEHC",
+        "paramedicalMaximum",
+        "psychologistOrSpeechTherapist",
+        "visionCare",
+        "eyeExams",
+        "privateDutyNursingMaximum",
+        "semiPrivateHospital",
+        "hearingAids",
+        "outOfCountryTravel",
+        "terminationAgeEHC"
+      ]
+    },
+    "prescriptionDrugs": {
+      "type": "object",
+      "properties": {
+        "show": { "type": "boolean" },
+        "drugDeductible": { "type": "string" },
+        "prescriptionDrugCoInsurance": { "type": "string" },
+        "prescriptionMaximum": { "type": "string" },
+        "prescriptionDrugType": { "type": "string" },
+        "prescriptionPayDirectDrugCard": { "type": "string" },
+        "reimbursement": { "type": "string" }
+      },
+      "required": [
+        "drugDeductible",
+        "prescriptionDrugCoInsurance",
+        "prescriptionMaximum",
+        "prescriptionDrugType",
+        "prescriptionPayDirectDrugCard",
+        "reimbursement"
+      ]
+    },
+    "dental": {
+      "type": "object",
+      "properties": {
+        "show": { "type": "boolean" },
+        "annualDeductibleDental": { "type": "string" },
+        "basicCoInsurance": { "type": "string" },
+        "majorCoInsurance": { "type": "string" },
+        "orthodonticCoInsurance": { "type": "string" },
+        "basicDentalMaximum": { "type": "string" },
+        "majorDentalMaximum": { "type": "string" },
+        "basicAndMajorDentalMaximum": { "type": "string" },
+        "orthodonticLifetimeMaximum": { "type": "string" },
+        "dentalRecall": { "type": "string" },
+        "terminationAgeDental": { "type": "string" }
+      },
+      "required": [
+        "annualDeductibleDental",
+        "basicCoInsurance",
+        "majorCoInsurance",
+        "orthodonticCoInsurance",
+        "basicDentalMaximum",
+        "majorDentalMaximum",
+        "basicAndMajorDentalMaximum",
+        "orthodonticLifetimeMaximum",
+        "dentalRecall",
+        "terminationAgeDental"]
+    },
+    "criticalIllness": {
+      "type": "object",
+      "properties": {
+        "show": { "type": "boolean" },
+        "amountCI": { "type": "string" },
+        "coverageCI": { "type": "string" },
+        "terminationAgeCI": { "type": "string" }
+      },
+      "required": ["amountCI", "coverageCI", "terminationAgeCI"]
+    },
+    "employeeAssistance": {
+      "type": "object",
+      "properties": {
+        "show": { "type": "boolean" },
+        "coverageEA": { "type": "string" }
+      },
+      "required": ["coverageEA"]
+    },
+    "healthSpendingAccount": {
+      "type": "object",
+      "properties": {
+        "show": { "type": "boolean" },
+        "coverageHSA": { "type": "string" }
+      },
+      "required": ["coverageHSA"]
+    }
+  },
+  "required": [
+    "lifeInsuranceADAD",
+    "dependentLife",
+    "shortTermDisability",
+    "longTermDisability",
+    "extendedHealth",
+    "prescriptionDrugs",
+    "dental",
+    "criticalIllness",
+    "employeeAssistance",
+    "healthSpendingAccount"
+  ]
+}

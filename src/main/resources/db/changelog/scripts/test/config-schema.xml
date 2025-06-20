@@ -1,0 +1,282 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet context="test" author="Ben (generated)" id="create-config-schema">
+        <sql splitStatements="false">
+            <![CDATA[
+            DO $$ BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_namespace WHERE nspname = 'config') THEN
+            EXECUTE 'CREATE SCHEMA config';
+            END IF;
+            END $$;
+            ]]>
+        </sql>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-1">
+        <createTable schemaName="config"  tableName="json_storage">
+            <column autoIncrement="true" name="json_storage_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="json_storage_pkey"/>
+            </column>
+            <column defaultValueComputed="gen_random_uuid()" name="json_storage_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="json_data" type="JSONB">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-2">
+        <createTable schemaName="config"  tableName="app_property">
+            <column autoIncrement="true" name="app_property_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="app_property_pkey"/>
+            </column>
+            <column defaultValueComputed="gen_random_uuid()" name="app_property_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column name="created_by" type="VARCHAR(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="property_key" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="property_value" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-3">
+        <createTable schemaName="config"  tableName="sql_storage">
+            <column autoIncrement="true" name="sql_storage_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="sql_storage_pkey"/>
+            </column>
+            <column defaultValueComputed="gen_random_uuid()" name="sql_storage_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column name="created_by" type="VARCHAR(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(500)"/>
+            <column name="sql_query" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-4">
+        <createTable schemaName="config"  tableName="audit_log_property_type">
+            <column name="property_type_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_property_type_pkey"/>
+            </column>
+            <column name="revision_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_property_type_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="property_type_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="properties" type="JSONB"/>
+            <column defaultValue="" name="table_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="" name="property_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="OBJECT" name="property_type" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-5">
+        <addUniqueConstraint schemaName="config" columnNames="json_storage_uuid" constraintName="json_storage_json_storage_uuid_key" tableName="json_storage"/>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-6">
+        <addUniqueConstraint schemaName="config" columnNames="properties" constraintName="json_storage_properties_key" tableName="json_storage"/>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-7">
+        <addUniqueConstraint schemaName="config" columnNames="app_property_uuid" constraintName="app_property_app_property_uuid_key" tableName="app_property"/>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-8">
+        <addUniqueConstraint schemaName="config" columnNames="property_key" constraintName="app_property_property_key_key" tableName="app_property"/>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-9">
+        <addUniqueConstraint schemaName="config" columnNames="name" constraintName="sql_storage_name_key" tableName="sql_storage"/>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-10">
+        <addUniqueConstraint schemaName="config" columnNames="sql_storage_uuid" constraintName="sql_storage_sql_storage_uuid_key" tableName="sql_storage"/>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-11">
+        <createTable schemaName="config"  tableName="property_type">
+            <column autoIncrement="true" name="property_type_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="property_type_pkey"/>
+            </column>
+            <column name="property_type_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_by" type="VARCHAR(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="properties" type="JSONB"/>
+            <column defaultValue="" name="table_name" type="VARCHAR(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="" name="property_name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column defaultValue="OBJECT" name="property_type" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-12">
+        <addUniqueConstraint schemaName="config" columnNames="property_type_uuid" constraintName="audit_log_property_type_property_type_uuid_key" tableName="audit_log_property_type"/>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-13">
+        <addUniqueConstraint schemaName="config" columnNames="property_type_uuid" constraintName="property_type_property_type_uuid_key" tableName="property_type"/>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-14">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="audit_log_revision_seq" startValue="1"/>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-15">
+        <createTable schemaName="config"  tableName="audit_log_app_property">
+            <column name="app_property_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_app_property_pkey"/>
+            </column>
+            <column name="revision_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_app_property_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="app_property_uuid" type="UUID"/>
+            <column name="properties" type="JSONB"/>
+            <column name="last_modified_by" type="VARCHAR(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="property_key" type="VARCHAR(255)"/>
+            <column name="property_value" type="TEXT"/>
+        </createTable>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-16">
+        <createTable schemaName="config"  tableName="audit_log_json_storage">
+            <column name="json_storage_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_json_storage_pkey"/>
+            </column>
+            <column name="revision_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_json_storage_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="json_storage_uuid" type="UUID"/>
+            <column name="properties" type="JSONB"/>
+            <column name="last_modified_by" type="VARCHAR(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="json_data" type="JSONB">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-17">
+        <createTable schemaName="config"  tableName="audit_log_revision">
+            <column autoIncrement="true" name="audit_log_revision_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_revision_pkey"/>
+            </column>
+            <column name="timestamp" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="auditor" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet context="test" author="Ben (generated)" id="1749304327646-18">
+        <createTable schemaName="config"  tableName="audit_log_sql_storage">
+            <column name="sql_storage_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_sql_storage_pkey"/>
+            </column>
+            <column name="revision_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_sql_storage_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sql_storage_uuid" type="UUID"/>
+            <column name="properties" type="JSONB"/>
+            <column name="last_modified_by" type="VARCHAR(250)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITHOUT TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="name" type="VARCHAR(255)"/>
+            <column name="description" type="VARCHAR(500)"/>
+            <column name="sql_query" type="TEXT"/>
+        </createTable>
+    </changeSet>
+</databaseChangeLog>

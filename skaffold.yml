@@ -1,0 +1,19 @@
+apiVersion: skaffold/v4beta1
+kind: Config
+build:
+  artifacts:
+    - image: sandf-backend
+      jib: { }
+
+manifests:
+  rawYaml:
+    - deployment.yaml
+
+profiles:
+  # Local cluster - we build and deploy things locally
+  - name: local
+    build:
+      local:
+        push: false
+    activation:
+      - kubeContext: docker-desktop

@@ -1,0 +1,7 @@
+You missed some fields that were requested in the quote. Can you please re-examine the OCR text from our chat history and
+see if you can find any of the fields listed below and if so update the responseSchema accordingly.
+
+*Only respond with the updated responseSchema
+
+MissingFields:
+{missingFields}

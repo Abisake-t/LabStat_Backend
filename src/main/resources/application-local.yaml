@@ -1,0 +1,168 @@
+server:
+  port: 9100
+  servlet:
+    context-path: /api/sandf
+  error:
+    include-message: always
+    include-binding-errors: always
+    include-stacktrace: always
+    include-exception: true
+    include-client-error-message: true
+    include-server-error-message: true
+    send-client-error-email: false
+    send-server-error-email: false
+  forward-headers-strategy: framework
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: beans
+
+logging:
+  level:
+    root: WARN
+    liquibase: INFO
+    liquibase.changelog: INFO
+    org.springframework: INFO
+    com.scube.comparator: DEBUG
+    com.scube.comparator.features.ui: INFO
+#    com.scube.ai.lib.llm: DEBUG
+    software.amazon.awssdk.profiles.internal: ERROR
+#    org.springframework.transaction: DEBUG
+#    org.springframework.orm.jpa.JpaTransactionManager: DEBUG
+
+spring:
+  application:
+    name: SandFBackend
+  cache:
+    type: simple
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
+  threads:
+    virtual:
+      enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: none
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+springdoc:
+  show-actuator: true
+  swagger-ui:
+    filter: true
+
+keycloak:
+  host: http://localhost:8080
+  public-host: http://localhost:3030
+  admin:
+    url: ${keycloak.host}
+    realm: master
+    client-id: ${KEYCLOAK_ADMIN_CLIENT_ID}
+    client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET}
+  swagger:
+    url: ${keycloak.host}
+    realm: labstat
+    client-id: ${KEYCLOAK_SWAGGER_AUTH_CLIENT_ID}
+
+com.c4-soft.springaddons.oidc:
+  ops:
+    - iss: ${keycloak.public-host}
+      username-claim: preferred_username
+      authorities:
+        - path: $.realm_access.roles
+        - path: $.resource_access.*.roles
+    - iss: ${keycloak.host}
+      username-claim: preferred_username
+      authorities:
+        - path: $.realm_access.roles
+        - path: $.resource_access.*.roles
+  resource-server:
+    permit-all:
+      - "/"
+      - "/v3/api-docs/**"
+      - "/swagger-ui/**"
+      - "/swagger-ui.html"
+      - "/actuator/**"
+      - "/public/**"
+    cors:
+      - path: /**
+        allowed-origin-patterns:
+          - http://localhost:3000
+          - https://localhost:3000
+          - ${keycloak.public-host}
+
+multi-tenancy:
+  enabled: true
+  async:
+    enabled: true
+    core-pool-size: 10
+    max-pool-size: 50
+    queue-capacity: 100
+  caching:
+    enabled: true
+  keycloak:
+    enabled: true
+    active-tenant:
+      realm: labstat
+      client-to-clone: backend
+  management:
+    enabled: true
+  rabbitmq:
+    enabled: true
+    host: localhost
+    port: 5672
+  scheduling:
+    enabled: true
+  database:
+    enabled: true
+    type: DATABASE_PER_TENANT
+    default-tenant: postgres
+    tenancy-format: "%s"
+    liquibase:
+      change-log: "classpath:/db/changelog/db.changelog-master.xml"
+      contexts: ${SPRING_PROFILES_ACTIVE}
+    datasource:
+      url: "jdbc:postgresql://localhost:5432/postgres?currentSchema=sandf"
+      username: ${SPRING_DATASOURCE_USERNAME}
+      password: ${SPRING_DATASOURCE_PASSWORD}
+      driver-class-name: org.postgresql.Driver
+      hikari:
+        maximumPoolSize: 10
+        minimumIdle: 5
+        idleTimeout: 30000
+        maxLifetime: 60000
+        connectionTimeout: 30000
+
+ai:
+  lib:
+    ocr:
+      enabled: true
+      aws:
+        textract:
+          bucket: scube-textract-bucket
+          path: local/
+          timeout: 600 #seconds
+          sns:
+            topic:
+              arn: "arn:aws:sns:us-east-1:514329541303:AmazonTextractSandFLocalTopic"
+          role:
+            arn: "arn:aws:iam::514329541303:role/TextractLambdaRole"
+          sqs:
+            enabled: true
+            queue:
+              url: "https://sqs.us-east-1.amazonaws.com/514329541303/SandFLocalQueue"
+
+com.scube.client:
+  auth: "http://localhost:9001/api/auth"
+  config: "http://localhost:10001/api/config"
+  document: "http://localhost:9003/api/document-service"
+  documentTemplate: "http://localhost:9009/api/document-template"
+  notification: "http://localhost:9005/api/notification"
+  report: "http://localhost:9007/api/report"

@@ -1,0 +1,159 @@
+{
+  "lifeInsuranceADAD": {
+    "coverageLI": "25,000",
+    "ageReduction": "50% at age 65"
+  },
+  "dependentLife": {
+    "spouse": "",
+    "child": ""
+  },
+  "shortTermDisability": {
+    "elimination": ""
+  },
+  "longTermDisability": {
+    "coverageLTD": "",
+    "eliminationPeriod": "",
+    "benefitMaximumLTD": "",
+    "definitionOfDisability": "",
+    "taxable": "",
+    "quoteToNEMOrMax": ""
+  },
+  "extendedHealth": {
+    "annualDeductibleEHC": "0",
+    "coInsurance": "100%",
+    "paramedicalMaximum": "",
+    "visionCare": "24 Months for adults, 24 Months for children",
+    "semiPrivateHospital": "Yes",
+    "outOfCountryTravel": "Yes"
+  },
+  "prescriptionDrugs": {
+    "drugDeductible": "0",
+    "prescriptionDrugCoInsurance": "80%",
+    "prescriptionMaximum": "3000",
+    "prescriptionDrugType": "",
+    "reimbursement": "Direct"
+  },
+  "dental": {
+    "annualDeductibleDental": "0",
+    "basicCoInsurance": "80%",
+    "dentalRecall": "2 times per year",
+    "basicAndMajorDental": "1500",
+    "majorCoInsurance": "",
+    "orthodonticCoInsurance": "",
+    "basicDentalMaximum": "",
+    "majorDentalMaximum": "",
+    "orthodonticLifetimeMaximum": ""
+  },
+  "criticalIllness": {
+    "amountCI": "",
+    "coverageCI": ""
+  },
+  "primaryPremiums": {
+    "lifeInsurance": {
+      "rate": "0.17",
+      "premium": "42.50"
+    },
+    "accidentalDeathAndDismemberment": {
+      "rate": "0.05",
+      "premium": "12.50"
+    },
+    "dependentLife": {
+      "rate": null,
+      "premium": null
+    },
+    "longTermDisability": {
+      "rate": null,
+      "premium": null
+    },
+    "extendedHealth": {
+      "single": {
+        "rate": null,
+        "premium": null
+      },
+      "couple": {
+        "rate": null,
+        "premium": null
+      },
+      "family": {
+        "rate": "108.30",
+        "premium": "541.50"
+      }
+    },
+    "dentalCare": {
+      "single": {
+        "rate": "32.36",
+        "premium": "129.44"
+      },
+      "couple": {
+        "rate": null,
+        "premium": null
+      },
+      "family": {
+        "rate": "85.03",
+        "premium": "425.15"
+      }
+    },
+    "criticalIllness": {
+      "rate": null,
+      "premium": null
+    },
+    "employeeAssistance": {
+      "rate": null,
+      "premium": null
+    }
+  },
+  "alternatePremiums": {
+    "lifeInsurance": {
+      "rate": null,
+      "premium": null
+    },
+    "accidentalDeathAndDismemberment": {
+      "rate": null,
+      "premium": null
+    },
+    "dependentLife": {
+      "rate": null,
+      "premium": null
+    },
+    "longTermDisability": {
+      "rate": null,
+      "premium": null
+    },
+    "extendedHealth": {
+      "single": {
+        "rate": null,
+        "premium": null
+      },
+      "couple": {
+        "rate": null,
+        "premium": null
+      },
+      "family": {
+        "rate": null,
+        "premium": null
+      }
+    },
+    "dentalCare": {
+      "single": {
+        "rate": null,
+        "premium": null
+      },
+      "couple": {
+        "rate": null,
+        "premium": null
+      },
+      "family": {
+        "rate": null,
+        "premium": null
+      }
+    },
+    "criticalIllness": {
+      "rate": null,
+      "premium": null
+    },
+    "employeeAssistance": {
+      "rate": null,
+      "premium": null
+    }
+  }
+}

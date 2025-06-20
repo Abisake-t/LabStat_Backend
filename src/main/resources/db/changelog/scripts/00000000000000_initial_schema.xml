@@ -1,0 +1,762 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="1726771589647-2">
+        <createTable tableName="association">
+            <column autoIncrement="true" name="association_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="association_pkey"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="association_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="child_association_type" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="child_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="parent_association_type" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="parent_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-3">
+        <createTable tableName="audit_log_association">
+            <column name="association_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_association_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_association_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="last_modified_by" type="VARCHAR(255)"/>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="association_uuid" type="UUID"/>
+            <column name="child_association_type" type="VARCHAR(255)"/>
+            <column name="child_id" type="BIGINT"/>
+            <column name="parent_association_type" type="VARCHAR(255)"/>
+            <column name="parent_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-4">
+        <createTable tableName="audit_log_carrier">
+            <column name="carrier_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_carrier_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_carrier_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="last_modified_by" type="VARCHAR(255)"/>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="carrier_uuid" type="UUID"/>
+            <column name="description" type="VARCHAR(250)"/>
+            <column name="name" type="VARCHAR(50)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-5">
+        <createTable tableName="audit_log_inference">
+            <column name="inference_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_inference_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_inference_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="last_modified_by" type="VARCHAR(255)"/>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="inference_uuid" type="UUID"/>
+            <column name="job_id" type="UUID"/>
+            <column name="prompt" type="TEXT"/>
+            <column name="provider" type="VARCHAR(255)"/>
+            <column name="result" type="TEXT"/>
+            <column name="status" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-6">
+        <createTable tableName="audit_log_ocr">
+            <column name="ocr_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_ocr_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_ocr_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="last_modified_by" type="VARCHAR(255)"/>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="ocr_uuid" type="UUID"/>
+            <column name="job_id" type="UUID"/>
+            <column name="payload" type="JSONB"/>
+            <column name="provider" type="VARCHAR(255)"/>
+            <column name="status" type="VARCHAR(255)"/>
+            <column name="text" type="TEXT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-7">
+        <createTable tableName="audit_log_prompt">
+            <column name="prompt_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_prompt_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_prompt_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="last_modified_by" type="VARCHAR(255)"/>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="prompt_uuid" type="UUID"/>
+            <column name="name" type="VARCHAR(50)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-8">
+        <createTable tableName="audit_log_proposal">
+            <column name="proposal_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_proposal_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_proposal_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="last_modified_by" type="VARCHAR(255)"/>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="proposal_uuid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-9">
+        <createTable tableName="audit_log_quote">
+            <column name="quote_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_quote_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_quote_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="last_modified_by" type="VARCHAR(255)"/>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="quote_uuid" type="UUID"/>
+            <column name="carrier_id" type="BIGINT"/>
+            <column name="proposal_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-10">
+        <createTable tableName="audit_log_quote_document">
+            <column name="quote_document_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_quote_document_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_quote_document_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="last_modified_by" type="VARCHAR(255)"/>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="quote_document_uuid" type="UUID"/>
+            <column name="document_storage_uuid" type="UUID"/>
+            <column name="ocr_text" type="TEXT"/>
+            <column name="textract_job_id" type="UUID"/>
+            <column name="quote_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-11">
+        <createTable tableName="carrier">
+            <column autoIncrement="true" name="carrier_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="carrier_pkey"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="carrier_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="description" type="VARCHAR(250)"/>
+            <column name="name" type="VARCHAR(50)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-12">
+        <createTable tableName="client">
+            <column autoIncrement="true" name="client_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="client_pkey"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="client_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-13">
+        <createTable tableName="inference">
+            <column autoIncrement="true" name="inference_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="inference_pkey"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="inference_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="job_id" type="UUID"/>
+            <column name="prompt" type="TEXT"/>
+            <column name="provider" type="VARCHAR(255)"/>
+            <column name="result" type="TEXT"/>
+            <column name="status" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-14">
+        <createTable tableName="ocr">
+            <column autoIncrement="true" name="ocr_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="ocr_pkey"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="ocr_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="job_id" type="UUID"/>
+            <column name="payload" type="JSONB"/>
+            <column name="provider" type="VARCHAR(255)"/>
+            <column name="status" type="VARCHAR(255)"/>
+            <column name="text" type="TEXT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-15">
+        <createTable tableName="prompt">
+            <column autoIncrement="true" name="prompt_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="prompt_pkey"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="prompt_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="name" type="VARCHAR(50)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-16">
+        <createTable tableName="proposal">
+            <column autoIncrement="true" name="proposal_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="proposal_pkey"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="proposal_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-17">
+        <createTable tableName="quote">
+            <column autoIncrement="true" name="quote_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="quote_pkey"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="quote_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="carrier_id" type="BIGINT"/>
+            <column name="proposal_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-18">
+        <createTable tableName="quote_document">
+            <column autoIncrement="true" name="quote_document_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="quote_document_pkey"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="quote_document_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="document_storage_uuid" type="UUID"/>
+            <column name="ocr_text" type="TEXT"/>
+            <column name="textract_job_id" type="UUID"/>
+            <column name="quote_id" type="BIGINT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-19">
+        <createIndex indexName="idx_association_parent_types" tableName="association">
+            <column name="parent_association_type"/>
+            <column name="parent_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-20">
+        <createIndex indexName="idx_association_child_types" tableName="association">
+            <column name="child_association_type"/>
+            <column name="child_id"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-21">
+        <addUniqueConstraint columnNames="parent_association_type, parent_id, child_association_type, child_id" constraintName="association_unique" tableName="association"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-22">
+        <addUniqueConstraint columnNames="association_uuid" constraintName="uk_r5i3k82pfnfludh5nt64g5lsf" tableName="association"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-23">
+        <addUniqueConstraint columnNames="carrier_uuid" constraintName="uk_8um702mi8w83vaj67jpc39ja7" tableName="carrier"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-24">
+        <addUniqueConstraint columnNames="name" constraintName="uk_lo6iwnp5yaur4pwxd1nlu4usj" tableName="carrier"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-25">
+        <addUniqueConstraint columnNames="client_uuid" constraintName="uk_t6b1of3i69s9mr1fb45d7cft0" tableName="client"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-26">
+        <addUniqueConstraint columnNames="inference_uuid" constraintName="uk_4lot3vts3g19cd9g18x5ahfds" tableName="inference"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-27">
+        <addUniqueConstraint columnNames="ocr_uuid" constraintName="uk_oe7iv38jrpqxdn2gd445ctt4y" tableName="ocr"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-28">
+        <addUniqueConstraint columnNames="name" constraintName="uk_4lkdkk1seruwv4we1x82vhwek" tableName="prompt"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-29">
+        <addUniqueConstraint columnNames="prompt_uuid" constraintName="uk_fq1sr5b6dtgspciomuu1tf7q8" tableName="prompt"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-30">
+        <addUniqueConstraint columnNames="proposal_uuid" constraintName="uk_chdpw0juxk4rlobn5s16oyvos" tableName="proposal"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-31">
+        <addUniqueConstraint columnNames="quote_uuid" constraintName="uk_t39axclf5whc4xu373bw18f1b" tableName="quote"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-32">
+        <addUniqueConstraint columnNames="quote_document_uuid" constraintName="uk_r6elp1fitvfqofteulld8s9mj" tableName="quote_document"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-33">
+        <createIndex indexName="property_type_table_name_idx" tableName="property_type">
+            <column name="table_name"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-34">
+        <addUniqueConstraint columnNames="table_name, property_name" constraintName="property_type_unique" tableName="property_type"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-35">
+        <createSequence cacheSize="1" cycle="false" dataType="bigint" incrementBy="50" maxValue="9223372036854775807" minValue="1" sequenceName="audit_log_revision_seq" startValue="1"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-37">
+        <createTable tableName="audit_log_revision">
+            <column name="audit_log_revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_revision_pkey"/>
+            </column>
+            <column name="timestamp" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="auditor" type="VARCHAR(2000)"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-36">
+        <createTable tableName="audit_log_client">
+            <column name="client_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_client_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_client_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-38">
+        <addForeignKeyConstraint baseColumnNames="carrier_id" baseTableName="quote" constraintName="fk1s6lsml6n2q2kw5gmx1q8gljn" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="carrier_id" referencedTableName="carrier" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-39">
+        <addForeignKeyConstraint baseColumnNames="revision_id" baseTableName="audit_log_ocr" constraintName="fk2hh459udtefi33k0t6r42begd" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="audit_log_revision_id" referencedTableName="audit_log_revision" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-40">
+        <addForeignKeyConstraint baseColumnNames="revision_id" baseTableName="audit_log_client" constraintName="fk7ewsaxmo1bet7g81s219r72qk" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="audit_log_revision_id" referencedTableName="audit_log_revision" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-41">
+        <addForeignKeyConstraint baseColumnNames="revision_id" baseTableName="audit_log_prompt" constraintName="fk9651ouqpr779ungpc14jmfw31" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="audit_log_revision_id" referencedTableName="audit_log_revision" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-42">
+        <addForeignKeyConstraint baseColumnNames="revision_id" baseTableName="audit_log_association" constraintName="fk9ehmq0ar3x0w0t6hb9sov1jng" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="audit_log_revision_id" referencedTableName="audit_log_revision" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-43">
+        <addForeignKeyConstraint baseColumnNames="revision_id" baseTableName="audit_log_inference" constraintName="fka60j746jnent601i7bkatsq6q" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="audit_log_revision_id" referencedTableName="audit_log_revision" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-44">
+        <addForeignKeyConstraint baseColumnNames="revision_id" baseTableName="audit_log_proposal" constraintName="fkdpqvvxi19pv9y6q9gj827epnj" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="audit_log_revision_id" referencedTableName="audit_log_revision" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-45">
+        <addForeignKeyConstraint baseColumnNames="revision_id" baseTableName="audit_log_carrier" constraintName="fkf5sfebsio64b53sihoyt9hv94" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="audit_log_revision_id" referencedTableName="audit_log_revision" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-46">
+        <addForeignKeyConstraint baseColumnNames="proposal_id" baseTableName="quote" constraintName="fkjvnptjk0nebqgs39et8rp4ax7" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="proposal_id" referencedTableName="proposal" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-47">
+        <addForeignKeyConstraint baseColumnNames="revision_id" baseTableName="audit_log_quote" constraintName="fkm3xrodqa67e5c6xmpkvoac99j" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="audit_log_revision_id" referencedTableName="audit_log_revision" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-48">
+        <addForeignKeyConstraint baseColumnNames="quote_id" baseTableName="quote_document" constraintName="fkpc7ymfng8l3ry6dh44mgjmf1w" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="quote_id" referencedTableName="quote" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-49">
+        <addForeignKeyConstraint baseColumnNames="revision_id" baseTableName="audit_log_property_type" constraintName="fkph3vvdjiaedcco923ivk6qkxc" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="audit_log_revision_id" referencedTableName="audit_log_revision" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-50">
+        <addForeignKeyConstraint baseColumnNames="revision_id" baseTableName="audit_log_quote_document" constraintName="fkq4oyflr9bqtuy7yfyusy8ftuf" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="audit_log_revision_id" referencedTableName="audit_log_revision" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-1">
+        <modifyDataType columnName="revision_id" newDataType="int" tableName="audit_log_property_type"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-51">
+        <addColumn tableName="proposal">
+            <column name="plan_details" type="JSONB"/>
+        </addColumn>
+        <addColumn tableName="audit_log_proposal">
+            <column name="plan_details" type="JSONB"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-52">
+        <dropForeignKeyConstraint baseTableName="quote" constraintName="fkjvnptjk0nebqgs39et8rp4ax7"/>
+
+        <addForeignKeyConstraint
+                baseColumnNames="proposal_id"
+                baseTableName="quote"
+                constraintName="fkjvnptjk0nebqgs39et8rp4ax7"
+                deferrable="false"
+                initiallyDeferred="false"
+                onDelete="CASCADE"
+                onUpdate="CASCADE"
+                referencedColumnNames="proposal_id"
+                referencedTableName="proposal"
+                validate="true"/>
+
+        <dropForeignKeyConstraint baseTableName="quote_document" constraintName="fkpc7ymfng8l3ry6dh44mgjmf1w"/>
+
+        <addForeignKeyConstraint baseColumnNames="quote_id"
+                                 baseTableName="quote_document"
+                                 constraintName="fkpc7ymfng8l3ry6dh44mgjmf1w"
+                                 deferrable="false"
+                                 initiallyDeferred="false"
+                                 onDelete="CASCADE"
+                                 onUpdate="CASCADE"
+                                 referencedColumnNames="quote_id"
+                                 referencedTableName="quote"
+                                 validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-53">
+        <modifyDataType tableName="quote_document" columnName="textract_job_id" newDataType="VARCHAR(255)" />
+        <modifyDataType tableName="audit_log_quote_document" columnName="textract_job_id" newDataType="VARCHAR(255)" />
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-54">
+        <modifyDataType tableName="ocr" columnName="job_id" newDataType="VARCHAR(255)" />
+        <modifyDataType tableName="audit_log_ocr" columnName="job_id" newDataType="VARCHAR(255)" />
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-55">
+        <renameColumn tableName="quote_document" oldColumnName="textract_job_id" newColumnName="ocr_uuid" columnDataType="UUID"/>
+        <renameColumn tableName="audit_log_quote_document" oldColumnName="textract_job_id" newColumnName="ocr_uuid" columnDataType="UUID"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-56">
+        <dropColumn tableName="quote_document" columnName="ocr_text"/>
+        <dropColumn tableName="audit_log_quote_document" columnName="ocr_text"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-57">
+        <addColumn tableName="quote">
+            <column name="status" type="VARCHAR(255)"/>
+        </addColumn>
+        <addColumn tableName="audit_log_quote">
+            <column name="status" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-58">
+        <createIndex indexName="idx_ocr_job_id" tableName="ocr">
+            <column name="job_id"/>
+        </createIndex>
+        <createIndex indexName="idx_quote_document_ocr_uuid" tableName="quote_document">
+            <column name="ocr_uuid"/>
+        </createIndex>
+        <createIndex indexName="idx_quote_document_document_storage_uuid" tableName="quote_document">
+            <column name="document_storage_uuid"/>
+        </createIndex>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-59">
+        <addColumn tableName="prompt">
+            <column name="text" type="TEXT"/>
+        </addColumn>
+        <addColumn tableName="audit_log_prompt">
+            <column name="text" type="TEXT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-60">
+        <addColumn tableName="quote">
+            <column name="plan_details" type="JSONB"/>
+        </addColumn>
+        <addColumn tableName="audit_log_quote">
+            <column name="plan_details" type="JSONB"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-61">
+        <modifyDataType tableName="quote_document" columnName="ocr_uuid" newDataType="UUID" />
+        <modifyDataType tableName="audit_log_quote_document" columnName="ocr_uuid" newDataType="UUID" />
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-62">
+        <dropColumn tableName="quote_document" columnName="ocr_uuid"/>
+        <dropColumn tableName="audit_log_quote_document" columnName="ocr_uuid"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-63">
+        <addColumn tableName="quote_document">
+            <column name="ocr_id" type="BIGINT"/>
+        </addColumn>
+        <addColumn tableName="audit_log_quote_document">
+            <column name="ocr_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-64">
+        <addColumn tableName="ocr">
+            <column name="exception_details" type="TEXT"/>
+        </addColumn>
+        <addColumn tableName="audit_log_ocr">
+            <column name="exception_details" type="TEXT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1726771589647-65">
+        <addColumn tableName="inference">
+            <column name="exception_details" type="TEXT"/>
+        </addColumn>
+        <addColumn tableName="audit_log_inference">
+            <column name="exception_details" type="TEXT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727897029958-1">
+        <createTable tableName="audit_log_users">
+            <column name="users_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_users_pkey"/>
+            </column>
+            <column name="revision_id" type="INTEGER">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="audit_log_users_pkey"/>
+            </column>
+            <column name="revision_type" type="SMALLINT"/>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="last_modified_by" type="VARCHAR(255)"/>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE"/>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="users_uuid" type="UUID"/>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727897029958-2">
+        <createTable tableName="users">
+            <column autoIncrement="true" name="users_id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="users_pkey"/>
+            </column>
+            <column name="conversion_reference" type="VARCHAR(255)"/>
+            <column name="created_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_modified_date" type="TIMESTAMP WITH TIME ZONE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="properties" type="JSONB"/>
+            <column defaultValueComputed="gen_random_uuid()" name="users_uuid" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727897029958-3">
+        <addUniqueConstraint columnNames="users_uuid" constraintName="uk_qo0mflg6xhle3gbakn017a8jt" tableName="users"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727897029958-4">
+        <addColumn tableName="audit_log_proposal">
+            <column name="user_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727897029958-5">
+        <addColumn tableName="proposal">
+            <column name="user_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727897029958-6">
+        <addForeignKeyConstraint baseColumnNames="revision_id" baseTableName="audit_log_users" constraintName="fk73v3aycaonkvnkp4jj5f79w9a" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="audit_log_revision_id" referencedTableName="audit_log_revision" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727897029958-7">
+        <addForeignKeyConstraint baseColumnNames="user_id" baseTableName="proposal" constraintName="fkemv61ye7eke2swbwg3to7fmg3" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="users_id" referencedTableName="users" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727897029958-8">
+        <addForeignKeyConstraint baseColumnNames="ocr_id" baseTableName="quote_document" constraintName="fklpclfhfq5pehoyajpo56la3t9" deferrable="false" initiallyDeferred="false" onDelete="NO ACTION" onUpdate="NO ACTION" referencedColumnNames="ocr_id" referencedTableName="ocr" validate="true"/>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727900256242-1">
+        <addColumn tableName="audit_log_users">
+            <column name="email" type="varchar(255 BYTE)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727900256242-2">
+        <addColumn tableName="users">
+            <column name="email" type="varchar(255 BYTE)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727900256242-3">
+        <addColumn tableName="audit_log_users">
+            <column name="first_name" type="varchar(255 BYTE)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727900256242-4">
+        <addColumn tableName="users">
+            <column name="first_name" type="varchar(255 BYTE)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727900256242-5">
+        <addColumn tableName="audit_log_users">
+            <column name="last_name" type="varchar(255 BYTE)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727900256242-6">
+        <addColumn tableName="users">
+            <column name="last_name" type="varchar(255 BYTE)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727900256242-7">
+        <addColumn tableName="users">
+            <column name="username" type="varchar(255 BYTE)"/>
+        </addColumn>
+        <addColumn tableName="audit_log_users">
+            <column name="username" type="varchar(255 BYTE)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727900256242-8">
+        <addColumn tableName="quote">
+            <column name="inference_id" type="BIGINT"/>
+        </addColumn>
+        <addColumn tableName="audit_log_quote">
+            <column name="inference_id" type="BIGINT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727900256242-9">
+        <addColumn tableName="quote">
+            <column name="exception_details" type="TEXT"/>
+        </addColumn>
+        <addColumn tableName="audit_log_quote">
+            <column name="exception_details" type="TEXT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="1727900256242-10">
+        <addUniqueConstraint columnNames="job_id" constraintName="uk_qo0mflg6xhle3gbakn017a8ac" tableName="ocr"/>
+    </changeSet>
+</databaseChangeLog>

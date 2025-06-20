@@ -1,0 +1,77 @@
+// Use DBML to define your database structure
+// Docs: https://dbml.dbdiagram.io/docs
+
+Table Advisor {
+  id BIGINT [pk]
+  firstName VARCHAR
+  lastName VARCHAR
+  email VARCHAR
+  username VARCHAR
+}
+
+Table Company {
+  id BIGINT [pk]
+  details JSONB
+}
+
+Table Proposal {
+  id BIGINT [pk]
+  company_id BIGINT [ref: > Company.id]
+  advisor_id BIGINT [ref: > Advisor.id]
+}
+
+Table Plan {
+  id BIGINT [pk]
+  proposal_id BIGINT [ref: > Proposal.id]
+  planDetails JSONB
+}
+
+Table Quote {
+  id BIGINT [pk]
+  plan_id BIGINT [ref: > Plan.id]
+  carrier_id BIGINT [ref: > Carrier.id]
+  status ENUM
+  planDetails JSONB
+  inference_id BIGINT [ref: > Inference.id]
+  exceptionDetails TEXT
+}
+
+Table Carrier {
+  id BIGINT [pk]
+  name VARCHAR(50)
+  description VARCHAR(250)
+  prompt_id BIGINT [ref: > Prompt.id]
+}
+
+Table QuoteDocument {
+  id BIGINT [pk]
+  documentStorageUuid UUID
+  quote_id BIGINT [ref: > Quote.id]
+  ocr_id BIGINT [ref: > Ocr.id]
+}
+
+Table Ocr {
+  id BIGINT [pk]
+  payload JSONB
+  jobId VARCHAR
+  provider VARCHAR
+  status ENUM
+  text TEXT
+  exceptionDetails TEXT
+}
+
+Table Inference {
+  id BIGINT [pk]
+  jobId UUID
+  status ENUM
+  provider VARCHAR
+  prompt TEXT
+  result TEXT
+  exceptionDetails TEXT
+}
+
+Table Prompt {
+  id BIGINT [pk]
+  name VARCHAR(50)
+  text TEXT
+}

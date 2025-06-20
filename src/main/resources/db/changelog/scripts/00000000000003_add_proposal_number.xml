@@ -1,0 +1,36 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="728671691895-32">
+        <sql>
+            ALTER TABLE proposal
+            ADD COLUMN proposal_number BIGINT;
+
+            ALTER TABLE audit_log_proposal
+            ADD COLUMN proposal_number BIGINT;
+
+            CREATE SEQUENCE proposal_number_sequence;
+
+            ALTER TABLE proposal
+            ALTER COLUMN proposal_number SET DEFAULT nextval('proposal_number_sequence');
+
+            UPDATE proposal
+            SET proposal_number = nextval('proposal_number_sequence');
+
+            UPDATE audit_log_proposal alp
+            SET proposal_number = (
+            SELECT p.proposal_number
+            FROM proposal p
+            WHERE p.proposal_id = alp.proposal_id
+            );
+
+            ALTER TABLE proposal
+            ALTER COLUMN proposal_number SET NOT NULL;
+
+            ALTER TABLE proposal
+            ADD CONSTRAINT unique_proposal_number UNIQUE (proposal_number);
+        </sql>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-33">
+        <dropColumn columnName="proposal_id" tableName="audit_log_quote"/>
+    </changeSet>
+</databaseChangeLog>

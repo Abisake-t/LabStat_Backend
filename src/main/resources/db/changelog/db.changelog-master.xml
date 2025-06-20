@@ -1,0 +1,52 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext"
+                   xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <!--@formatter:off-->
+
+    <include file="db/changelog/scripts/property_type.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000000_initial_schema.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000001_add_company_and_plans.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000002_change_company_to_customer.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000003_add_proposal_number.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000004_add_proposal_name.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000005_add_quote_fields.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000006_add_employee_classes.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000007_add_ui_field_table.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000008_add_search.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000009_add_async_job_tbl.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000010_add_json_field_history_tbl.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000011_add_plan_name.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000012_add_plan_number.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000013_refactor_employee_class_table.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000014_add_carrier_prompt_table.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000015_Add_additional_prompt_params.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000016_Add_formatted_quote_details_col.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000017_Add_rtq_file_uuid_field.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000018_Add_original_file_name_to_quote_document.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000019_add_system_prompt_column.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000020_drop_quote_quote_details_column.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000021_add_inference_timestamps.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000022_add_json_convenience_functions.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000023_add_quote_ocr_timestamps.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000024_add_currnt_quote_column.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000025_add_quote_display_order.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000026_add_quote_type.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000027_add_quote_order.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000028_add_quote_pinning.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000029_add_user_session_column.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000030_add_proposal_dets_column.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/revision_entity.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000031_remove_quote_pinning.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000032_customer_code.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000033_backend_extraction.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000034_add_carrier_default_values.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000035_add_ui_field_tags.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/00000000000036_add_conv_funcs_for_market_survey.xml" relativeToChangelogFile="false"/>
+    <include file="db/changelog/scripts/test/config-schema.xml" relativeToChangelogFile="false" context="test"/>
+<!--    <include file="db/changelog/scripts/00000000000037_add_json_storage_style.xml" relativeToChangelogFile="false"/>-->
+<!--    <include file="db/changelog/scripts/00000000000038_add_sql_storage.xml" relativeToChangelogFile="false"/>-->
+<!--    <include file="db/changelog/scripts/00000000000039_add_json_storage_style.xml" relativeToChangelogFile="false"/>-->
+</databaseChangeLog>
+

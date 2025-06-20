@@ -1,0 +1,45 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog" xmlns:ext="http://www.liquibase.org/xml/ns/dbchangelog-ext" xmlns:pro="http://www.liquibase.org/xml/ns/pro" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog-ext http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-ext.xsd http://www.liquibase.org/xml/ns/pro http://www.liquibase.org/xml/ns/pro/liquibase-pro-latest.xsd http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="728671691895-68">
+        <addColumn tableName="prompt">
+            <column name="model" type="VARCHAR(255)"/>
+            <column name="temperature" type="DECIMAL(19,2)"/>
+            <column name="top_p" type="DECIMAL(19,2)"/>
+            <column name="max_tokens" type="INT"/>
+            <column name="top_k" type="INT"/>
+        </addColumn>
+        <addColumn tableName="audit_log_prompt">
+            <column name="model" type="VARCHAR(255)"/>
+            <column name="temperature" type="DECIMAL(19,2)"/>
+            <column name="top_p" type="DECIMAL(19,2)"/>
+            <column name="max_tokens" type="INT"/>
+            <column name="top_k" type="INT"/>
+        </addColumn>
+        <addColumn tableName="inference">
+            <column name="model" type="VARCHAR(255)"/>
+            <column name="temperature" type="DECIMAL(19,2)"/>
+            <column name="top_p" type="DECIMAL(19,2)"/>
+            <column name="max_tokens" type="INT"/>
+            <column name="top_k" type="INT"/>
+        </addColumn>
+        <addColumn tableName="audit_log_inference">
+            <column name="model" type="VARCHAR(255)"/>
+            <column name="temperature" type="DECIMAL(19,2)"/>
+            <column name="top_p" type="DECIMAL(19,2)"/>
+            <column name="max_tokens" type="INT"/>
+            <column name="top_k" type="INT"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-69">
+        <addColumn tableName="prompt">
+            <column name="chaining_enabled" type="BOOLEAN"/>
+            <column name="next_prompt" type="VARCHAR(255)"/>
+        </addColumn>
+        <addColumn tableName="audit_log_prompt">
+            <column name="chaining_enabled" type="BOOLEAN"/>
+            <column name="next_prompt" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>
+
+

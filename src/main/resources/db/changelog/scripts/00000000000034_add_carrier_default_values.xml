@@ -1,0 +1,60 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="728671691900-04">
+        <addColumn tableName="carrier">
+            <column name="default_values" type="JSONB"/>
+        </addColumn>
+        <addColumn tableName="audit_log_carrier">
+            <column name="default_values" type="JSONB"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691900-05">
+        <comment>Update jsonb_apply_fallbacks to apply fallbacks for null, empty, and whitespace values</comment>
+        <sql splitStatements="false" endDelimiter=";">
+            <![CDATA[
+        CREATE OR REPLACE FUNCTION jsonb_apply_fallbacks(original jsonb, fallback jsonb)
+        RETURNS jsonb LANGUAGE plpgsql AS $$
+        DECLARE
+            field_name text;
+            field_value jsonb;
+            result jsonb := '{}'::jsonb;
+        BEGIN
+            IF jsonb_typeof(original) != 'object' THEN
+                RETURN original;
+            END IF;
+
+            FOR field_name, field_value IN
+                SELECT j.key, j.value FROM jsonb_each(original) AS j
+            LOOP
+                IF field_value IS NULL OR
+                   field_value = 'null'::jsonb OR
+                   (jsonb_typeof(field_value) = 'string' AND btrim(field_value::text, '" ') = '') THEN
+
+                    IF fallback ? field_name THEN
+                        result := result || jsonb_build_object(field_name, fallback -> field_name);
+                    ELSE
+                        result := result || jsonb_build_object(field_name, field_value);
+                    END IF;
+
+                ELSIF jsonb_typeof(field_value) = 'object'
+                      AND jsonb_typeof(fallback -> field_name) = 'object' THEN
+                    result := result || jsonb_build_object(
+                        field_name, jsonb_apply_fallbacks(field_value, fallback -> field_name)
+                    );
+                ELSE
+                    result := result || jsonb_build_object(field_name, field_value);
+                END IF;
+            END LOOP;
+
+            RETURN result;
+        END;
+        $$;
+        ]]>
+        </sql>
+    </changeSet>
+</databaseChangeLog>
+
+
+

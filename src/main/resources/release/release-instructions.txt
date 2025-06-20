@@ -1,0 +1,994 @@
+Add UI fields
+[
+    {
+        "uuid": "ba76352f-d723-4801-907b-6092ba6ba3af",
+        "properties": {},
+        "createdBy": "bjohnston",
+        "createdDate": "2025-02-16T00:17:14.346810Z",
+        "lastModifiedBy": "bjohnston",
+        "lastModifiedDate": "2025-02-16T00:17:14.346810Z",
+        "name": "ratingFactors",
+        "friendly": "Rating Factors",
+        "type": "object",
+        "hidden": false,
+        "displayOrder": 10,
+        "valueType": "",
+        "required": true,
+        "isGroup": true,
+        "parent": null
+    },
+    {
+        "properties": {},
+        "createdBy": "bjohnston",
+        "createdDate": "2025-02-16T00:17:14.346810Z",
+        "lastModifiedBy": "bjohnston",
+        "lastModifiedDate": "2025-02-16T00:17:14.346810Z",
+        "name": "extendedHealthRatingFactors",
+        "friendly": "Extended Health Rating Factors",
+        "type": "object",
+        "hidden": false,
+        "displayOrder": 1,
+        "valueType": "",
+        "required": true,
+        "isGroup": true,
+        "parent": "ratingFactors"
+    },
+    {
+        "properties": {},
+        "createdBy": "bjohnston",
+        "createdDate": "2025-02-16T00:17:14.346810Z",
+        "lastModifiedBy": "bjohnston",
+        "lastModifiedDate": "2025-02-16T00:17:14.346810Z",
+        "name": "dentalRatingFactors",
+        "friendly": "Dental Rating Factors",
+        "type": "object",
+        "hidden": false,
+        "displayOrder": 2,
+        "valueType": "",
+        "required": true,
+        "isGroup": true,
+        "parent": "ratingFactors"
+    },
+    {
+        "uuid": "a8bbe5d4-4063-41f1-9dc0-8764ddf88ea6",
+        "properties": {},
+        "createdBy": "bjohnston",
+        "createdDate": "2025-02-16T00:22:51.752128Z",
+        "lastModifiedBy": "bjohnston",
+        "lastModifiedDate": "2025-02-16T00:22:51.752128Z",
+        "name": "targetLossRatio",
+        "friendly": "Target Loss Ratio",
+        "type": "string",
+        "hidden": false,
+        "displayOrder": 1,
+        "valueType": "string",
+        "required": true,
+        "isGroup": false,
+        "parent": null
+    },
+    {
+        "uuid": "aa0b9171-5ee0-4bda-a9aa-6cfe4b7fb049",
+        "properties": {},
+        "createdBy": "bjohnston",
+        "createdDate": "2025-02-16T00:22:51.767704Z",
+        "lastModifiedBy": "bjohnston",
+        "lastModifiedDate": "2025-02-16T00:22:51.767704Z",
+        "name": "trend",
+        "friendly": "Trend",
+        "type": "string",
+        "hidden": false,
+        "displayOrder": 2,
+        "valueType": "string",
+        "required": true,
+        "isGroup": false,
+        "parent": null
+    },
+    {
+        "uuid": "9895047b-9f0d-4030-92fd-cba7af7175c5",
+        "properties": {},
+        "createdBy": "bjohnston",
+        "createdDate": "2025-02-16T00:22:51.778679Z",
+        "lastModifiedBy": "bjohnston",
+        "lastModifiedDate": "2025-02-16T00:22:51.778679Z",
+        "name": "ibnr",
+        "friendly": "IBNR",
+        "type": "string",
+        "hidden": false,
+        "displayOrder": 3,
+        "valueType": "string",
+        "required": true,
+        "isGroup": false,
+        "parent": null
+    },
+    {
+        "uuid": "22472d93-188d-4048-98d1-dc646cfb91a4",
+        "properties": {},
+        "createdBy": "bjohnston",
+        "createdDate": "2025-02-16T00:22:51.788704Z",
+        "lastModifiedBy": "bjohnston",
+        "lastModifiedDate": "2025-02-16T00:22:51.788704Z",
+        "name": "pooling",
+        "friendly": "Pooling",
+        "type": "string",
+        "hidden": false,
+        "displayOrder": 4,
+        "valueType": "string",
+        "required": true,
+        "isGroup": false,
+        "parent": null
+    },
+    {
+        "properties": {},
+        "createdBy": "bjohnston",
+        "createdDate": "2025-02-16T00:17:14.346810Z",
+        "lastModifiedBy": "bjohnston",
+        "lastModifiedDate": "2025-02-16T00:17:14.346810Z",
+        "name": "rateGuarantees",
+        "friendly": "Rate Guarantees",
+        "type": "object",
+        "hidden": false,
+        "displayOrder": 11,
+        "valueType": "",
+        "required": true,
+        "isGroup": true,
+        "parent": null
+    },
+    {
+        "properties": {},
+        "createdBy": "bjohnston",
+        "createdDate": "2025-02-16T00:22:51.788704Z",
+        "lastModifiedBy": "bjohnston",
+        "lastModifiedDate": "2025-02-16T00:22:51.788704Z",
+        "name": "insuredBenefitsRateGuarantee",
+        "friendly": "Insured Benefits",
+        "type": "string",
+        "hidden": false,
+        "displayOrder": 1,
+        "valueType": "string",
+        "required": true,
+        "isGroup": false,
+        "parent": "rateGuarantees"
+    },
+    {
+        "properties": {},
+        "createdBy": "bjohnston",
+        "createdDate": "2025-02-16T00:22:51.788704Z",
+        "lastModifiedBy": "bjohnston",
+        "lastModifiedDate": "2025-02-16T00:22:51.788704Z",
+        "name": "eHCAndDentalRateGuarantee",
+        "friendly": "EHC + Dental",
+        "type": "string",
+        "hidden": false,
+        "displayOrder": 2,
+        "valueType": "string",
+        "required": true,
+        "isGroup": false,
+        "parent": "rateGuarantees"
+    },
+    {
+        "properties": {},
+        "createdBy": "bjohnston",
+        "createdDate": "2025-02-16T00:22:51.788704Z",
+        "lastModifiedBy": "bjohnston",
+        "lastModifiedDate": "2025-02-16T00:22:51.788704Z",
+        "name": "renewalRateCap",
+        "friendly": "Renewal Rate Cap",
+        "type": "string",
+        "hidden": false,
+        "displayOrder": 3,
+        "valueType": "string",
+        "required": true,
+        "isGroup": false,
+        "parent": "rateGuarantees"
+    },
+    {
+        "properties": {},
+        "createdBy": "bjohnston",
+        "createdDate": "2025-02-16T00:22:51.788704Z",
+        "lastModifiedBy": "bjohnston",
+        "lastModifiedDate": "2025-02-16T00:22:51.788704Z",
+        "name": "renewalModel",
+        "friendly": "Renewal Model",
+        "type": "string",
+        "hidden": false,
+        "displayOrder": 4,
+        "valueType": "string",
+        "required": true,
+        "isGroup": false,
+        "parent": "rateGuarantees"
+    }
+]
+
+Update json schemas
+
+{
+  "name": "ratingFactors",
+  "schema": {
+  "$id": "urn:schemas:ratingFactors",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+      "extendedHealthRatingFactors": {
+        "$ref": "#/$defs/ratingFactor"
+      },
+      "dentalRatingFactors": {
+        "$ref": "#/$defs/ratingFactor"
+      }
+  },
+  "$defs": {
+    "ratingFactor": {
+      "type": "object",
+      "properties": {
+        "ibnr": { "type": "string" },
+        "trend": { "type": "string" },
+        "pooling": { "type": "string" },
+        "targetLossRatio": { "type": "string" }
+      }
+    }
+  }
+}
+}
+
+
+{
+  "name": "rateGuarantees",
+  "schema": {
+  "$id": "urn:schemas:rateGuarantees",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+        "insuredBenefitsRateGuarantee": { "type": "string" },
+        "eHCAndDentalRateGuarantee": { "type": "string" },
+        "renewalRateCap": { "type": "string" },
+        "renewalModel": { "type": "string" }
+  }
+}
+}
+
+{
+  "properties": {},
+  "createdBy": "benjamin.johnston@scubeenterprise.com",
+  "createdDate": "2024-11-26T14:55:49.922806Z",
+  "lastModifiedBy": "benjamin.johnston@scubeenterprise.com",
+  "lastModifiedDate": "2025-02-17T22:03:49.475356Z",
+  "name": "planPremiums",
+  "schema": {
+    "$id": "urn:schemas:planPremiums",
+    "type": "object",
+    "$defs": {
+      "PremiumRow": {
+        "type": "object",
+        "required": [
+          "volume",
+          "rate",
+          "premium"
+        ],
+        "properties": {
+          "rate": {
+            "type": "number"
+          },
+          "volume": {
+            "type": "integer"
+          },
+          "premium": {
+            "type": "number"
+          }
+        }
+      },
+      "PremiumRowGroup": {
+        "type": "object",
+        "required": [
+          "single",
+          "couple",
+          "family"
+        ],
+        "properties": {
+          "couple": {
+            "$ref": "#/$defs/PremiumRow",
+            "type": "object"
+          },
+          "family": {
+            "$ref": "#/$defs/PremiumRow",
+            "type": "object"
+          },
+          "single": {
+            "$ref": "#/$defs/PremiumRow",
+            "type": "object"
+          }
+        }
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "annualPremium": {
+        "type": "number"
+      },
+      "ratingFactors": {
+        "$ref": "urn:jsonschema:ratingFactors"
+      },
+      "rateGuarantees": {
+        "$ref": "urn:jsonschema:rateGuarantees"
+      },
+      "dentalCarePremium": {
+        "$ref": "#/$defs/PremiumRowGroup"
+      },
+      "dependentLifePremium": {
+        "$ref": "#/$defs/PremiumRow"
+      },
+      "lifeInsurancePremium": {
+        "$ref": "#/$defs/PremiumRow"
+      },
+      "totalMonthlyPremiums": {
+        "type": "number"
+      },
+      "extendedHealthPremium": {
+        "$ref": "#/$defs/PremiumRowGroup"
+      },
+      "criticalIllnessPremium": {
+        "$ref": "#/$defs/PremiumRow"
+      },
+      "employeeAssistancePremium": {
+        "$ref": "#/$defs/PremiumRow"
+      },
+      "longTermDisabilityPremium": {
+        "$ref": "#/$defs/PremiumRow"
+      },
+      "accidentalDeathAndDismembermentPremium": {
+        "$ref": "#/$defs/PremiumRow"
+      }
+    }
+  }
+}
+
+Update formatted_quote_details column
+
+UPDATE sandf.employee_class_quote
+SET formatted_quote_details = jsonb_set(
+  formatted_quote_details,
+  '{benefitPremiums}',
+  (
+    (formatted_quote_details #> '{benefitPremiums}') - 'ratingFactors'
+    || jsonb_build_object(
+      'ratingFactors', jsonb_build_object(
+        'dentalRatingFactors', jsonb_build_object(
+          'ibnr', COALESCE(formatted_quote_details #>> '{benefitPremiums,ratingFactors,ibnr}', ''),
+          'trend', COALESCE(formatted_quote_details #>> '{benefitPremiums,ratingFactors,trend}', ''),
+          'pooling', COALESCE(formatted_quote_details #>> '{benefitPremiums,ratingFactors,pooling}', ''),
+          'targetLossRatio', COALESCE(formatted_quote_details #>> '{benefitPremiums,ratingFactors,targetLossRatio}', '')
+        ),
+        'extendedHealthRatingFactors', jsonb_build_object(
+          'ibnr', COALESCE(formatted_quote_details #>> '{benefitPremiums,ratingFactors,ibnr}', ''),
+          'trend', COALESCE(formatted_quote_details #>> '{benefitPremiums,ratingFactors,trend}', ''),
+          'pooling', COALESCE(formatted_quote_details #>> '{benefitPremiums,ratingFactors,pooling}', ''),
+          'targetLossRatio', COALESCE(formatted_quote_details #>> '{benefitPremiums,ratingFactors,targetLossRatio}', '')
+        )
+      ),
+      'rateGuarantees', jsonb_build_object(
+        'renewalModel', '',
+        'renewalRateCap', '',
+        'eHCAndDentalRateGuarantee', '',
+        'insuredBenefitsRateGuarantee', ''
+      )
+    )
+  ),
+  true
+);
+
+//Add carrier specific configs
+{
+  "name": "chambersPlan",
+  "description": "Chambers Plan",
+  "properties": {},
+  "prompts": [
+    {
+      "name": "ChambersPlanCurrentQuoteSpecificInstructions",
+      "type": "CURRENT_QUOTE_CARRIER_SPECIFIC_INSTRUCTIONS",
+      "text": "7. This is a chambers bill. Please use the number of certificates as the volume for dependent life.\n8. If the rate for life insurance and AD&D is combined, then populate the Life Insurance volume,rate,and premium fields and leave the AD&D ones blank",
+      "model": null,
+      "temperature": 0.00,
+      "topP": 1.00,
+      "maxTokens": null,
+      "topK": null,
+      "chainingEnabled": null,
+      "nextPrompt": null
+    }
+  ]
+}
+
+{
+  "name": "canadaLife",
+  "description": "Canada Life",
+  "properties": {},
+  "prompts": [
+    {
+      "name": "CanadaLifeCurrentQuoteSpecificInstructions",
+      "type": "CURRENT_QUOTE_CARRIER_SPECIFIC_INSTRUCTIONS",
+      "text": "7. If you find text like the following then set planDetails.prescriptionDrugs.prescriptionDrugType = \"Generic\"\n\nText: \"Unless medical evidence is provided to Canada Life that indicates why a drug is not to be substituted, Canada Life can limit the covered expense to the cost of the lowest priced interchangeable drug.\" ",
+      "model": null,
+      "temperature": null,
+      "topP": null,
+      "maxTokens": null,
+      "topK": null,
+      "chainingEnabled": null,
+      "nextPrompt": null
+    }
+  ],
+  "defaultValues": {
+    "planDetails": {
+      "dental": {
+        "show": null,
+        "dentalRecall": null,
+        "basicCoInsurance": null,
+        "majorCoInsurance": null,
+        "basicDentalMaximum": null,
+        "majorDentalMaximum": null,
+        "terminationAgeDental": "Retirement",
+        "annualDeductibleDental": null,
+        "orthodonticCoInsurance": null,
+        "basicAndMajorDentalMaximum": null,
+        "orthodonticLifetimeMaximum": null
+      },
+      "dependentLife": {
+        "show": null,
+        "child": null,
+        "spouse": null
+      },
+      "extendedHealth": {
+        "show": null,
+        "eyeExams": null,
+        "visionCare": null,
+        "hearingAids": null,
+        "coInsuranceEHC": null,
+        "terminationAgeEHC": "Retirement",
+        "outOfCountryTravel": null,
+        "paramedicalMaximum": null,
+        "annualDeductibleEHC": null,
+        "semiPrivateHospital": null,
+        "privateDutyNursingMaximum": null,
+        "psychologistOrSpeechTherapist": null
+      },
+      "criticalIllness": {
+        "show": null,
+        "amountCI": null,
+        "coverageCI": null,
+        "terminationAgeCI": null
+      },
+      "lifeInsuranceADAD": {
+        "show": null,
+        "maximumADAD": null,
+        "maximumLife": null,
+        "ageReduction": null,
+        "coverageLife": null,
+        "terminationAgeADAD": null,
+        "terminationAgeLife": null
+      },
+      "prescriptionDrugs": {
+        "show": null,
+        "reimbursement": null,
+        "drugDeductible": null,
+        "prescriptionMaximum": null,
+        "prescriptionDrugType": null,
+        "prescriptionDrugCoInsurance": null,
+        "prescriptionPayDirectDrugCard": "Yes"
+      },
+      "employeeAssistance": {
+        "show": null,
+        "coverageEA": null
+      },
+      "longTermDisability": {
+        "show": null,
+        "taxable": null,
+        "coverageLTD": null,
+        "benefitPeriod": null,
+        "quoteToNEMOrMax": null,
+        "benefitMaximumLTD": null,
+        "eliminationPeriod": null,
+        "terminationAgeLTD": null,
+        "nonEvidenceMaximum": null,
+        "definitionOfDisability": null
+      },
+      "shortTermDisability": {
+        "show": null,
+        "elimination": null
+      },
+      "healthSpendingAccount": {
+        "show": null,
+        "coverageHSA": null
+      }
+    },
+    "benefitPremiums": {
+      "annualPremium": null,
+      "ratingFactors": {
+        "dentalRatingFactors": {
+          "ibnr": null,
+          "trend": null,
+          "pooling": null,
+          "targetLossRatio": null
+        },
+        "extendedHealthRatingFactors": {
+          "ibnr": null,
+          "trend": null,
+          "pooling": null,
+          "targetLossRatio": null
+        }
+      },
+      "rateGuarantees": {
+        "renewalModel": null,
+        "renewalRateCap": null,
+        "eHCAndDentalRateGuarantee": null,
+        "insuredBenefitsRateGuarantee": null
+      },
+      "dentalCarePremium": {
+        "couple": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        },
+        "family": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        },
+        "single": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        }
+      },
+      "dependentLifePremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "lifeInsurancePremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "totalMonthlyPremiums": null,
+      "extendedHealthPremium": {
+        "couple": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        },
+        "family": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        },
+        "single": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        }
+      },
+      "criticalIllnessPremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "employeeAssistancePremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "longTermDisabilityPremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "accidentalDeathAndDismembermentPremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      }
+    }
+  }
+  }
+
+
+{
+  "name": "manuLife",
+  "description": "Manulife",
+  "properties": {},
+    "prompts": [
+      {
+        "name": "ManulifeCurrentQuoteSpecificInstructions",
+        "type": "CURRENT_QUOTE_CARRIER_SPECIFIC_INSTRUCTIONS",
+        "text": "7. Volumes:\no\tIf there is no total volumes, then add up the volumes from all of the employees/certificates.\no\tFor Dependet Life volume use the number of certificates.\n",
+        "model": null,
+        "temperature": null,
+        "topP": null,
+        "maxTokens": null,
+        "topK": null,
+        "chainingEnabled": false,
+        "nextPrompt": null
+      }
+    ],
+  "defaultValues": {
+    "planDetails": {
+      "dental": {
+        "show": null,
+        "dentalRecall": null,
+        "basicCoInsurance": null,
+        "majorCoInsurance": null,
+        "basicDentalMaximum": null,
+        "majorDentalMaximum": null,
+        "terminationAgeDental": null,
+        "annualDeductibleDental": null,
+        "orthodonticCoInsurance": null,
+        "basicAndMajorDentalMaximum": null,
+        "orthodonticLifetimeMaximum": null
+      },
+      "dependentLife": {
+        "show": null,
+        "child": null,
+        "spouse": null
+      },
+      "extendedHealth": {
+        "show": null,
+        "eyeExams": null,
+        "visionCare": null,
+        "hearingAids": null,
+        "coInsuranceEHC": null,
+        "terminationAgeEHC": null,
+        "outOfCountryTravel": null,
+        "paramedicalMaximum": null,
+        "annualDeductibleEHC": null,
+        "semiPrivateHospital": null,
+        "privateDutyNursingMaximum": null,
+        "psychologistOrSpeechTherapist": null
+      },
+      "criticalIllness": {
+        "show": null,
+        "amountCI": null,
+        "coverageCI": null,
+        "terminationAgeCI": null
+      },
+      "lifeInsuranceADAD": {
+        "show": null,
+        "maximumADAD": null,
+        "maximumLife": null,
+        "ageReduction": null,
+        "coverageLife": null,
+        "terminationAgeADAD": null,
+        "terminationAgeLife": null
+      },
+      "prescriptionDrugs": {
+        "show": null,
+        "reimbursement": null,
+        "drugDeductible": null,
+        "prescriptionMaximum": "Unlimited",
+        "prescriptionDrugType": "Generic",
+        "prescriptionDrugCoInsurance": null,
+        "prescriptionPayDirectDrugCard": "Yes"
+      },
+      "employeeAssistance": {
+        "show": null,
+        "coverageEA": null
+      },
+      "longTermDisability": {
+        "show": null,
+        "taxable": null,
+        "coverageLTD": null,
+        "benefitPeriod": null,
+        "quoteToNEMOrMax": null,
+        "benefitMaximumLTD": null,
+        "eliminationPeriod": null,
+        "terminationAgeLTD": null,
+        "nonEvidenceMaximum": null,
+        "definitionOfDisability": null
+      },
+      "shortTermDisability": {
+        "show": null,
+        "elimination": null
+      },
+      "healthSpendingAccount": {
+        "show": null,
+        "coverageHSA": null
+      }
+    },
+    "benefitPremiums": {
+      "annualPremium": null,
+      "ratingFactors": {
+        "dentalRatingFactors": {
+          "ibnr": null,
+          "trend": null,
+          "pooling": null,
+          "targetLossRatio": null
+        },
+        "extendedHealthRatingFactors": {
+          "ibnr": null,
+          "trend": null,
+          "pooling": null,
+          "targetLossRatio": null
+        }
+      },
+      "rateGuarantees": {
+        "renewalModel": null,
+        "renewalRateCap": null,
+        "eHCAndDentalRateGuarantee": null,
+        "insuredBenefitsRateGuarantee": null
+      },
+      "dentalCarePremium": {
+        "couple": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        },
+        "family": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        },
+        "single": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        }
+      },
+      "dependentLifePremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "lifeInsurancePremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "totalMonthlyPremiums": null,
+      "extendedHealthPremium": {
+        "couple": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        },
+        "family": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        },
+        "single": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        }
+      },
+      "criticalIllnessPremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "employeeAssistancePremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "longTermDisabilityPremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "accidentalDeathAndDismembermentPremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      }
+    }
+  }
+}
+
+{
+  "name": "sunlife",
+  "description": "Sunlife",
+  "properties": {},
+   "prompts": [
+      {
+        "name": "SunlifeCurrentQuoteSpecificInstructions",
+        "type": "CURRENT_QUOTE_CARRIER_SPECIFIC_INSTRUCTIONS",
+        "text": "7. If you find text like the following then set planDetails.prescriptionDrugs.prescriptionDrugType = \"Generic\"\n\nText: \"lowest priced equivalent\"  ",
+        "model": null,
+        "temperature": null,
+        "topP": null,
+        "maxTokens": null,
+        "topK": null,
+        "chainingEnabled": null,
+        "nextPrompt": null
+      }
+    ],
+  "defaultValues": {
+    "planDetails": {
+      "dental": {
+        "show": null,
+        "dentalRecall": null,
+        "basicCoInsurance": null,
+        "majorCoInsurance": null,
+        "basicDentalMaximum": null,
+        "majorDentalMaximum": null,
+        "terminationAgeDental": null,
+        "annualDeductibleDental": null,
+        "orthodonticCoInsurance": null,
+        "basicAndMajorDentalMaximum": null,
+        "orthodonticLifetimeMaximum": null
+      },
+      "dependentLife": {
+        "show": null,
+        "child": null,
+        "spouse": null
+      },
+      "extendedHealth": {
+        "show": null,
+        "eyeExams": null,
+        "visionCare": null,
+        "hearingAids": null,
+        "coInsuranceEHC": null,
+        "terminationAgeEHC": null,
+        "outOfCountryTravel": null,
+        "paramedicalMaximum": null,
+        "annualDeductibleEHC": null,
+        "semiPrivateHospital": null,
+        "privateDutyNursingMaximum": null,
+        "psychologistOrSpeechTherapist": null
+      },
+      "criticalIllness": {
+        "show": null,
+        "amountCI": null,
+        "coverageCI": null,
+        "terminationAgeCI": null
+      },
+      "lifeInsuranceADAD": {
+        "show": null,
+        "maximumADAD": null,
+        "maximumLife": null,
+        "ageReduction": null,
+        "coverageLife": null,
+        "terminationAgeADAD": null,
+        "terminationAgeLife": null
+      },
+      "prescriptionDrugs": {
+        "show": null,
+        "reimbursement": null,
+        "drugDeductible": null,
+        "prescriptionMaximum": "Unlimited",
+        "prescriptionDrugType": null,
+        "prescriptionDrugCoInsurance": null,
+        "prescriptionPayDirectDrugCard": null
+      },
+      "employeeAssistance": {
+        "show": null,
+        "coverageEA": null
+      },
+      "longTermDisability": {
+        "show": null,
+        "taxable": null,
+        "coverageLTD": null,
+        "benefitPeriod": null,
+        "quoteToNEMOrMax": null,
+        "benefitMaximumLTD": null,
+        "eliminationPeriod": null,
+        "terminationAgeLTD": null,
+        "nonEvidenceMaximum": null,
+        "definitionOfDisability": null
+      },
+      "shortTermDisability": {
+        "show": null,
+        "elimination": null
+      },
+      "healthSpendingAccount": {
+        "show": null,
+        "coverageHSA": null
+      }
+    },
+    "benefitPremiums": {
+      "annualPremium": null,
+      "ratingFactors": {
+        "dentalRatingFactors": {
+          "ibnr": null,
+          "trend": null,
+          "pooling": null,
+          "targetLossRatio": null
+        },
+        "extendedHealthRatingFactors": {
+          "ibnr": null,
+          "trend": null,
+          "pooling": null,
+          "targetLossRatio": null
+        }
+      },
+      "rateGuarantees": {
+        "renewalModel": null,
+        "renewalRateCap": null,
+        "eHCAndDentalRateGuarantee": null,
+        "insuredBenefitsRateGuarantee": null
+      },
+      "dentalCarePremium": {
+        "couple": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        },
+        "family": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        },
+        "single": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        }
+      },
+      "dependentLifePremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "lifeInsurancePremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "totalMonthlyPremiums": null,
+      "extendedHealthPremium": {
+        "couple": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        },
+        "family": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        },
+        "single": {
+          "rate": null,
+          "volume": null,
+          "premium": null
+        }
+      },
+      "criticalIllnessPremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "employeeAssistancePremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "longTermDisabilityPremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      },
+      "accidentalDeathAndDismembermentPremium": {
+        "rate": null,
+        "volume": null,
+        "premium": null
+      }
+    }
+  }
+}
+
+{
+  "name": "victor",
+  "description": "Victor",
+  "prompts": [
+    {
+      "name": "VictorCurrentQuoteSpecificInstructions",
+      "type": "CURRENT_QUOTE_CARRIER_SPECIFIC_INSTRUCTIONS",
+      "text": "7. This is a Victor quote, so please use the following formulas to calculate the premium rates: \n\nbenefitPremiums.lifeInsurancePremium.rate = premium/volume*1000 \nbenefitPremiums.accidentalDeathAndDismembermentPremium.rate = premium/volume*1000  \nbenefitPremiums.longTermDisabilityPremium.rate = premium/volume*100\nbenefitPremiums.shortTermDisabilityPremium.rate = premium/volume*10\nbenefitPremiums.criticalIllnessPremium.rate = premium/volume*1000",
+      "model": null,
+      "temperature": null,
+      "topP": null,
+      "maxTokens": null,
+      "topK": null,
+      "chainingEnabled": false,
+      "nextPrompt": null
+    }
+  ],
+  "defaultValues": null
+}
+

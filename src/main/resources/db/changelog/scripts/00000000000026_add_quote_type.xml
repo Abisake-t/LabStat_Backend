@@ -1,0 +1,64 @@
+<?xml version="1.1" encoding="UTF-8" standalone="no"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+    <changeSet author="Ben (generated)" id="728671691895-85">
+        <dropColumn tableName="quote">
+            <column name="is_current_quote" />
+        </dropColumn>
+        <dropColumn tableName="audit_log_quote">
+            <column name="is_current_quote" />
+        </dropColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-86">
+        <addColumn tableName="quote">
+            <column name="quote_type" type="VARCHAR(255)"/>
+        </addColumn>
+        <addColumn tableName="audit_log_quote">
+            <column name="quote_type" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-87">
+        <addColumn tableName="quote_document">
+            <column name="quote_type" type="VARCHAR(255)"/>
+        </addColumn>
+        <addColumn tableName="audit_log_quote_document">
+            <column name="quote_type" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-88">
+        <addColumn tableName="quote_document">
+            <column name="document_type" type="VARCHAR(255)"/>
+        </addColumn>
+        <addColumn tableName="audit_log_quote_document">
+            <column name="document_type" type="VARCHAR(255)"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-89">
+        <dropColumn tableName="quote_document">
+            <column name="quote_type" />
+        </dropColumn>
+        <dropColumn tableName="audit_log_quote_document">
+            <column name="quote_type" />
+        </dropColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-90">
+        <addColumn tableName="plan">
+            <column name="extract_rtq_from_quote" type = "BOOLEAN"/>
+        </addColumn>
+        <addColumn tableName="audit_log_plan">
+            <column name="extract_rtq_from_quote" type = "BOOLEAN"/>
+        </addColumn>
+    </changeSet>
+    <changeSet author="Ben (generated)" id="728671691895-91">
+        <addColumn tableName="employee_class">
+            <column name="rtq_set_flag" type = "BOOLEAN"/>
+        </addColumn>
+        <addColumn tableName="audit_log_employee_class">
+            <column name="rtq_set_flag" type = "BOOLEAN"/>
+        </addColumn>
+    </changeSet>
+</databaseChangeLog>
+
+
+
