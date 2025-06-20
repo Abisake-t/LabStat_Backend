@@ -29,7 +29,7 @@
         <scube-rabbitmq.version>1.4.0</scube-rabbitmq.version>
         <spring-security.version>6.0.3</spring-security.version>
         <auditing.version>1.10.0</auditing.version>
-        <json.version>20231013</json.version>
+        <json.version>20250517</json.version>
         <auth-client.version>1.5.0</auth-client.version>
         <permission-generator.version>1.1.0</permission-generator.version>
         <miscellaneousLibrary.version>1.6.0</miscellaneousLibrary.version>
