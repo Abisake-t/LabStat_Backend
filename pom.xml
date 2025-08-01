@@ -38,7 +38,7 @@
         <registry>514329541303.dkr.ecr.us-east-1.amazonaws.com</registry>
         <imagename>sandf-backend</imagename>
         <document-client.version>1.9.0</document-client.version>
-        <jackson-module-jsonSchema.version>2.18.1</jackson-module-jsonSchema.version>
+        <jackson-module-jsonSchema.version>2.19.2</jackson-module-jsonSchema.version>
         <json-schema-validator.version>1.5.2</json-schema-validator.version>
         <poi-ooxml.version>5.4.1</poi-ooxml.version>
 
